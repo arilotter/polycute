@@ -1,9 +1,13 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { enableMapSet } from 'immer'
 import App from './App'
 import './index.css'
 import { initPersistence } from './data/persistence'
 import useStore from './store/useStore'
+
+// Enable Immer MapSet plugin (required for Map and Set support)
+enableMapSet()
 
 // Initialize persistence (loads data + sets up auto-save)
 initPersistence()
