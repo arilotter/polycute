@@ -588,12 +588,29 @@ const useStore = create<Store>()(
             })
           }
 
-          // Restore data (deep copy to avoid reference issues)
-          s.people = new Map(snapshot.people)
-          s.claims = new Map(snapshot.claims)
-          s.relationshipTypeConfigs = new Map(snapshot.relationshipTypeConfigs)
-          s.genderTypeConfigs = new Map(snapshot.genderTypeConfigs)
-          s.synthesisViews = new Map(snapshot.synthesisViews)
+          // Clear existing Maps (Immer doesn't allow reassignment)
+          s.people.clear()
+          s.claims.clear()
+          s.relationshipTypeConfigs.clear()
+          s.genderTypeConfigs.clear()
+          s.synthesisViews.clear()
+
+          // Repopulate from snapshot with deep copies
+          for (const [id, person] of snapshot.people) {
+            s.people.set(id, { ...person })
+          }
+          for (const [id, claim] of snapshot.claims) {
+            s.claims.set(id, { ...claim })
+          }
+          for (const [type, config] of snapshot.relationshipTypeConfigs) {
+            s.relationshipTypeConfigs.set(type, { ...config })
+          }
+          for (const [type, config] of snapshot.genderTypeConfigs) {
+            s.genderTypeConfigs.set(type, { ...config })
+          }
+          for (const [id, view] of snapshot.synthesisViews) {
+            s.synthesisViews.set(id, { ...view, visualMapping: { ...view.visualMapping } })
+          }
 
           // Re-apply layout positions
           for (const [id, person] of s.people) {
