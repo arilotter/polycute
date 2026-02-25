@@ -2,6 +2,16 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
+import { initPersistence } from './data/persistence'
+import useStore from './store/useStore'
+
+// Initialize persistence (loads data + sets up auto-save)
+initPersistence()
+
+// Expose store on window for console testing (Phase 1 verification)
+if (import.meta.env.DEV) {
+  ;(window as any).store = useStore
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
