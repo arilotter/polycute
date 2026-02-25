@@ -7,6 +7,11 @@ Open the browser console and run these commands to verify the data layer works:
 ## Test Sequence
 
 ```javascript
+// Start fresh - clear any previous test data
+localStorage.clear()
+location.reload()
+// After reload, continue:
+
 // Access the store (exposed in dev mode)
 const { getState, setState } = window.store
 
