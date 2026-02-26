@@ -143,16 +143,16 @@ export function renderEdges(
   })
 
   // Update line styles
-  edgeMerge.selectAll('line')
-    .attr('stroke', (d) => {
+  edgeMerge.selectAll<SVGLineElement, SimulationLink>('line')
+    .attr('stroke', (d: SimulationLink) => {
       const config = relConfigs.get(d.claim.type)
       return config?.color ?? '#888888'
     })
-    .attr('stroke-width', (d) => {
+    .attr('stroke-width', (d: SimulationLink) => {
       const config = relConfigs.get(d.claim.type)
       return config?.lineWidth ?? 2
     })
-    .attr('stroke-dasharray', (d) => {
+    .attr('stroke-dasharray', (d: SimulationLink) => {
       const config = relConfigs.get(d.claim.type)
       const ended = d.claim.endDate !== null
       const style = ended ? (config?.endedLineStyle ?? config?.lineStyle) : config?.lineStyle
@@ -163,11 +163,11 @@ export function renderEdges(
         default: return 'none'
       }
     })
-    .attr('opacity', (d) => {
+    .attr('opacity', (d: SimulationLink) => {
       const config = relConfigs.get(d.claim.type)
       return d.claim.endDate !== null ? (config?.endedOpacity ?? 0.4) : 1
     })
-    .attr('marker-end', (d) => {
+    .attr('marker-end', (d: SimulationLink) => {
       const config = relConfigs.get(d.claim.type)
       const color = config?.color ?? '#888888'
       // Create a safe marker ID from the color
@@ -200,7 +200,7 @@ export function updateNodePositions(svg: SVGSVGElement): void {
 export function updateEdgePositions(svg: SVGSVGElement): void {
   d3.select(svg)
     .selectAll<SVGGElement, SimulationLink>('g.edge')
-    .each(function(d) {
+    .each(function(d: SimulationLink) {
       const source = typeof d.source === 'object' ? d.source : null
       const target = typeof d.target === 'object' ? d.target : null
 
@@ -211,7 +211,7 @@ export function updateEdgePositions(svg: SVGSVGElement): void {
       const x2 = target.x ?? 0
       const y2 = target.y ?? 0
 
-      d3.select(this).selectAll('line')
+      d3.select(this).selectAll<SVGLineElement, SimulationLink>('line')
         .attr('x1', x1)
         .attr('y1', y1)
         .attr('x2', x2)

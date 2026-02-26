@@ -33,7 +33,7 @@ interface UseD3GraphProps {
 }
 
 export function useD3Graph(
-  svgRef: RefObject<SVGSVGElement>,
+  svgRef: RefObject<SVGSVGElement | null>,
   props: UseD3GraphProps
 ): void {
   const {
@@ -113,7 +113,7 @@ export function useD3Graph(
       initializeNodePositions(nodes, width, height)
 
       // Lower alpha for initial layout if we have saved positions
-      const hasSavedPositions = visiblePeople.some((p) => p.x !== null)
+      const hasSavedPositions = visiblePeople.some((p) => p.x !== undefined)
       simulation.alpha(hasSavedPositions ? 0.3 : 1)
 
       simulationRef.current = simulation

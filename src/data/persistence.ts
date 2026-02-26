@@ -8,7 +8,6 @@ import useStore from '../store/useStore'
 import { loadDataState, loadViewState, saveDataState, saveViewState } from './storage'
 import { PREBUILT_VIEWS } from '../types/synthesis'
 import type { SynthesisView } from '../types'
-import { generateId } from '../utils/ids'
 import { now } from '../utils/dates'
 
 let dataSaveTimeout: ReturnType<typeof setTimeout> | null = null

@@ -10,10 +10,10 @@ export interface Person {
   notes: string | null
   tags: string[]
   // layout state (not participates in undo/redo, doesn't update updatedAt)
-  x: number | null
-  y: number | null
-  vx: number | null
-  vy: number | null
+  x: number | undefined
+  y: number | undefined
+  vx: number | undefined
+  vy: number | undefined
   createdAt: string // ISO 8601
   updatedAt: string // ISO 8601
 }
@@ -187,6 +187,10 @@ export interface StoreActions {
   updatePerson: (id: string, partial: Partial<Person>) => Person
   deletePerson: (id: string) => void
   updateNodePosition: (id: string, x: number, y: number, vx: number, vy: number) => void
+
+  // Internal helpers
+  pushHistorySnapshot: () => void
+  restoreSnapshot: (snapshot: DataState, index: number) => void
 
   // Claims
   addClaim: (

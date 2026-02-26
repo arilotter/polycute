@@ -7,7 +7,7 @@ import * as d3 from 'd3-selection'
 import * as d3Zoom from 'd3-zoom'
 
 export function useD3Zoom(
-  svgRef: RefObject<SVGSVGElement>,
+  svgRef: RefObject<SVGSVGElement | null>,
   onZoomChange?: (transform: d3Zoom.ZoomTransform) => void
 ): {
   resetZoom: () => void

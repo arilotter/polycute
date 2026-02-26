@@ -44,7 +44,7 @@ export function initializeNodePositions(
   height: number
 ): void {
   for (const node of nodes) {
-    if (node.x === null || node.x === undefined) {
+    if (node.x === undefined) {
       // No saved position, randomize around center
       node.x = width / 2 + (Math.random() - 0.5) * 100
       node.y = height / 2 + (Math.random() - 0.5) * 100

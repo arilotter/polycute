@@ -13,7 +13,7 @@ enableMapSet()
 initPersistence()
 
 // Expose store on window for console testing (Phase 1 verification)
-if (import.meta.env.DEV) {
+if (typeof window !== 'undefined') {
   ;(window as any).store = useStore
 }
 

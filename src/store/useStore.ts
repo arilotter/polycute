@@ -11,10 +11,6 @@ import type {
   SynthesisView,
   PermissionScope,
   VisualMapping,
-  ContextMenuState,
-  InteractionMode,
-  DetailPanelState,
-  InterviewModeState,
   ExportData,
   PerspectiveExportData,
   PersonMatch,
@@ -81,10 +77,10 @@ const useStore = create<Store>()(
           socialMediaLink: null,
           notes: null,
           tags: [],
-          x: null,
-          y: null,
-          vx: null,
-          vy: null,
+          x: undefined,
+          y: undefined,
+          vx: undefined,
+          vy: undefined,
           createdAt: now(),
           updatedAt: now(),
         }
@@ -516,10 +512,10 @@ const useStore = create<Store>()(
       wipeLayout: () => {
         set((s) => {
           for (const person of s.people.values()) {
-            person.x = null
-            person.y = null
-            person.vx = null
-            person.vy = null
+            person.x = undefined
+            person.y = undefined
+            person.vx = undefined
+            person.vy = undefined
           }
         })
       },
@@ -578,7 +574,7 @@ const useStore = create<Store>()(
       restoreSnapshot: (snapshot: DataState, index: number) => {
         set((s) => {
           // Save current layout positions
-          const layoutPositions = new Map<string, { x: number | null; y: number | null; vx: number | null; vy: number | null }>()
+          const layoutPositions = new Map<string, { x: number | undefined; y: number | undefined; vx: number | undefined; vy: number | undefined }>()
           for (const [id, person] of s.people) {
             layoutPositions.set(id, {
               x: person.x,

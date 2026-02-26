@@ -7,7 +7,6 @@ import { useRef, useCallback, useMemo } from 'react'
 import useStore from '../store/useStore'
 import { useD3Graph } from './useD3Graph'
 import { useD3Zoom } from './useD3Zoom'
-import { shallow } from 'zustand/shallow'
 import { scopeClaims } from '../data/permissions'
 
 export function GraphView() {
@@ -23,13 +22,8 @@ export function GraphView() {
   const isFrozen = useStore((s) => s.isSimulationFrozen)
 
   // Get stable function references
-  const { getPersonDisplayName, updateNodePosition } = useStore(
-    (s) => ({
-      getPersonDisplayName: s.getPersonDisplayName,
-      updateNodePosition: s.updateNodePosition,
-    }),
-    shallow
-  )
+  const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
+  const updateNodePosition = useStore((s) => s.updateNodePosition)
 
   // Memoize derived values to prevent infinite loops
   const scopedClaims = useMemo(() => {
@@ -70,7 +64,7 @@ export function GraphView() {
     visibleNodeIds,
     visibleTypes,
     isFrozen,
-    getDisplayName,
+    getDisplayName: getPersonDisplayName,
     updateNodePosition,
     onNodeClick: handleNodeClick,
     onNodeRightClick: handleNodeRightClick,
