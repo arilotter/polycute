@@ -21,6 +21,7 @@ import { now } from '../utils/dates'
 import { getNextColor, getNextShape } from '../utils/colors'
 import { scopeClaims } from '../data/permissions'
 import { anonymousMapper } from '../utils/anonymous'
+import { injectThemeVars } from '../styles/theme'
 
 type Store = AppState & StoreActions
 
@@ -531,6 +532,7 @@ const useStore = create<Store>()(
       toggleTheme: () => {
         set((s) => {
           s.theme = s.theme === 'dark' ? 'light' : 'dark'
+          injectThemeVars(s.theme)
         })
       },
 

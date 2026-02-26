@@ -8,12 +8,12 @@ import { useState, useMemo } from 'react'
 import useStore from '../store/useStore'
 import { AutocompleteInput } from './AutocompleteInput'
 import type { AutocompleteOption } from './AutocompleteInput'
+import { Button, Input, Panel } from './primitives'
 
 export function AddRelationshipPanel() {
   const interactionMode = useStore((s) => s.interactionMode)
   const people = useStore((s) => s.people)
   const relationshipTypeConfigs = useStore((s) => s.relationshipTypeConfigs)
-  const theme = useStore((s) => s.theme)
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
   const setInteractionMode = useStore((s) => s.setInteractionMode)
 
@@ -68,25 +68,20 @@ export function AddRelationshipPanel() {
   }
 
   return (
-    <div
+    <Panel
+      variant="bordered"
       className="absolute left-1/2 top-20 -translate-x-1/2 w-80 font-mono text-xs z-50"
-      style={{
-        backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-        border: `2px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-        color: theme === 'dark' ? '#ffffff' : '#000000',
-      }}
     >
       <div className="p-3">
         <div className="font-bold mb-3">add relationship</div>
 
         <div className="mb-3">
           <div className="mb-1">from:</div>
-          <div className="px-2 py-1" style={{
-            border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            opacity: 0.5,
-          }}>
-            {sourceDisplayName}
-          </div>
+          <Input
+            value={sourceDisplayName}
+            disabled
+            className="opacity-50"
+          />
         </div>
 
         {showingTypeSelector ? (
@@ -102,12 +97,12 @@ export function AddRelationshipPanel() {
             </div>
 
             <div className="mb-3">
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="label flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={tempMutual}
                   onChange={handleMutualToggle}
-                  className="w-3 h-3"
+                  className="checkbox"
                 />
                 <span>mutual (creates both A→B and B→A)</span>
               </label>
@@ -117,57 +112,41 @@ export function AddRelationshipPanel() {
           <>
             <div className="mb-3">
               <div className="mb-1">type:</div>
-              <div className="px-2 py-1" style={{
-                border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-              }}>
-                {type}
-              </div>
+              <Input
+                value={type}
+                disabled
+              />
             </div>
 
             <div className="mb-3">
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="label flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={tempMutual}
                   onChange={handleMutualToggle}
-                  className="w-3 h-3"
+                  className="checkbox"
                 />
                 <span>mutual</span>
               </label>
             </div>
 
-            <div className="mb-3 p-2" style={{
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-              backgroundColor: theme === 'dark' ? '#111111' : '#f5f5f5',
-            }}>
+            <Panel variant="subtle" className="mb-3 p-2">
               → click target node to complete
-            </div>
+            </Panel>
           </>
         )}
 
         <div className="flex gap-2">
-          <button
-            onClick={handleCancel}
-            className="px-2 py-1"
-            style={{
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            }}
-          >
+          <Button onClick={handleCancel}>
             cancel (esc)
-          </button>
+          </Button>
           {!showingTypeSelector && (
-            <button
-              onClick={() => setShowingTypeSelector(true)}
-              className="px-2 py-1"
-              style={{
-                border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-              }}
-            >
+            <Button onClick={() => setShowingTypeSelector(true)}>
               change type
-            </button>
+            </Button>
           )}
         </div>
       </div>
-    </div>
+    </Panel>
   )
 }

@@ -5,14 +5,15 @@
 
 import { useMemo, useState } from 'react'
 import useStore from '../store/useStore'
+import { Button, Select, Panel } from './primitives'
 
 export function TopBar() {
   const scope = useStore((s) => s.scope)
   const people = useStore((s) => s.people)
-  const theme = useStore((s) => s.theme)
   const setScope = useStore((s) => s.setScope)
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
   const toggleTheme = useStore((s) => s.toggleTheme)
+  const theme = useStore((s) => s.theme)
   const debugMode = useStore((s) => s.debugMode)
   const toggleDebugMode = useStore((s) => s.toggleDebugMode)
   const addPerson = useStore((s) => s.addPerson)
@@ -116,17 +117,26 @@ export function TopBar() {
   return (
     <>
       <div
-        className="absolute top-0 left-0 right-0 px-3 py-2 font-mono text-xs flex items-center justify-between"
+        className="panel"
         style={{
-          backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-          borderBottom: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-          color: theme === 'dark' ? '#ffffff' : '#000000',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          padding: '0.5rem 0.75rem',
+          fontSize: '0.75rem',
+          lineHeight: '1rem',
+          fontFamily: 'monospace',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid var(--border)',
         }}
       >
         {/* Left side */}
-        <div className="flex items-center gap-3">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <span>viewing:</span>
-          <select
+          <Select
             value={scope.length === 1 ? scope[0] : ''}
             onChange={(e) => {
               const value = e.target.value
@@ -136,12 +146,6 @@ export function TopBar() {
                 setScope([value])
               }
             }}
-            className="px-2 py-0.5 font-mono text-xs"
-            style={{
-              backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-              color: theme === 'dark' ? '#ffffff' : '#000000',
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            }}
           >
             <option value="">everyone</option>
             {peopleArray.map((person) => (
@@ -149,50 +153,39 @@ export function TopBar() {
                 {getPersonDisplayName(person.id)}
               </option>
             ))}
-          </select>
+          </Select>
           {scope.length > 1 && (
-            <span className="opacity-70">({scopeDisplay})</span>
+            <span style={{ opacity: 0.7 }}>({scopeDisplay})</span>
           )}
         </div>
 
-{/* Center */ }
-          <span className="font-bold">polycute</span>
-
+        {/* Center */}
+        <span style={{ fontWeight: 'bold' }}>polycute</span>
 
         {/* Right side */}
-        <div className="flex items-center gap-2">
-          <button
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Button
             onClick={toggleTheme}
-            className="px-2 py-1 font-mono text-xs"
-            style={{
-              backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-              color: theme === 'dark' ? '#ffffff' : '#000000',
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            }}
             title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           >
             {theme === 'dark' ? 'light' : 'dark'}
-          </button>
-          <button
-            onClick={() => setSettingsOpen(true)}
-            className="px-2 py-1 font-mono text-xs"
-            style={{
-              backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-              color: theme === 'dark' ? '#ffffff' : '#000000',
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            }}
-            title="Open settings"
-          >
+          </Button>
+          <Button onClick={() => setSettingsOpen(true)} title="Open settings">
             settings
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Settings Modal */}
       {settingsOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center"
           style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 50,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             backgroundColor: 'rgba(0, 0, 0, 0.5)',
           }}
           onClick={(e) => {
@@ -201,76 +194,60 @@ export function TopBar() {
             }
           }}
         >
-          <div
-            className="font-mono text-xs w-96"
+          <Panel
+            variant="bordered"
             style={{
-              backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-              border: `2px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-              color: theme === 'dark' ? '#ffffff' : '#000000',
+              fontFamily: 'monospace',
+              fontSize: '0.75rem',
+              lineHeight: '1rem',
+              width: '24rem',
             }}
           >
-            <div className="p-4">
+            <div style={{ padding: '1rem' }}>
               {/* Header */}
-              <div className="flex items-center justify-between mb-4">
-                <div className="font-bold text-base">settings</div>
-                <button
-                  onClick={() => setSettingsOpen(false)}
-                  className="px-2 py-1"
-                  style={{
-                    border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-                  }}
-                >
-                  close
-                </button>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                <div style={{ fontWeight: 'bold', fontSize: '1rem' }}>settings</div>
+                <Button onClick={() => setSettingsOpen(false)}>close</Button>
               </div>
 
               {/* Debug mode toggle */}
-              <div className="mb-4 pb-4" style={{
-                borderBottom: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-              }}>
-                <div className="font-bold mb-2">debug mode</div>
-                <label className="flex items-center gap-2 cursor-pointer">
+              <div style={{ marginBottom: '1rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+                <div style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>debug mode</div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
                   <input
                     type="checkbox"
                     checked={debugMode}
                     onChange={toggleDebugMode}
-                    className="w-3 h-3"
+                    className="checkbox"
                   />
                   <span>show edge hitboxes</span>
                 </label>
               </div>
 
               {/* Data management */}
-              <div className="mb-4">
-                <div className="font-bold mb-2">data management</div>
+              <div style={{ marginBottom: '1rem' }}>
+                <div style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>data management</div>
 
-                <button
+                <Button
                   onClick={handleGenerateDummyData}
-                  className="w-full px-2 py-2 mb-2"
-                  style={{
-                    border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-                  }}
+                  style={{ width: '100%', padding: '0.5rem', marginBottom: '0.5rem' }}
                 >
                   generate dummy data
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  variant="danger"
                   onClick={handleWipeLocalStorage}
-                  className="w-full px-2 py-2"
-                  style={{
-                    border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-                    color: '#ff0000',
-                    borderColor: '#ff0000',
-                  }}
+                  style={{ width: '100%', padding: '0.5rem' }}
                 >
                   wipe localStorage
-                </button>
-                <div className="text-xs opacity-70 mt-1">
+                </Button>
+                <div style={{ fontSize: '0.75rem', opacity: 0.7, marginTop: '0.25rem' }}>
                   warning: this will delete all data and reload the page
                 </div>
               </div>
             </div>
-          </div>
+          </Panel>
         </div>
       )}
     </>

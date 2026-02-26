@@ -5,11 +5,11 @@
 
 import { useMemo } from 'react'
 import useStore from '../store/useStore'
+import { Button, Panel } from './primitives'
 
 export function Sidebar() {
   const scope = useStore((s) => s.scope)
   const people = useStore((s) => s.people)
-  const theme = useStore((s) => s.theme)
   const togglePerspective = useStore((s) => s.togglePerspective)
   const setScope = useStore((s) => s.setScope)
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
@@ -38,37 +38,24 @@ export function Sidebar() {
   }
 
   return (
-    <div
+    <Panel
       className="absolute top-[33px] left-0 bottom-0 w-48 font-mono text-xs overflow-y-auto"
       style={{
-        backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-        borderRight: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-        color: theme === 'dark' ? '#ffffff' : '#000000',
+        borderRight: '1px solid var(--border)',
+        borderTop: 'none',
+        borderBottom: 'none',
+        borderLeft: 'none',
       }}
     >
-      <div className="p-3 border-b" style={{
-        borderColor: theme === 'dark' ? '#ffffff' : '#000000',
-      }}>
+      <div className="p-3 divider border-b">
         <div className="font-bold mb-2">perspectives</div>
         <div className="flex gap-2">
-          <button
-            onClick={handleSelectAll}
-            className="px-2 py-0.5"
-            style={{
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            }}
-          >
+          <Button onClick={handleSelectAll}>
             all
-          </button>
-          <button
-            onClick={handleDeselectAll}
-            className="px-2 py-0.5"
-            style={{
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            }}
-          >
+          </Button>
+          <Button onClick={handleDeselectAll}>
             none
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -80,19 +67,19 @@ export function Sidebar() {
           return (
             <label
               key={person.id}
-              className="flex items-center gap-2 px-1 py-1 cursor-pointer hover:opacity-70"
+              className="label flex items-center gap-2 px-1 py-1 cursor-pointer hover:opacity-70"
             >
               <input
                 type="checkbox"
                 checked={isSelected}
                 onChange={() => togglePerspective(person.id)}
-                className="w-3 h-3"
+                className="checkbox"
               />
               <span className="flex-1 truncate">{displayName}</span>
             </label>
           )
         })}
       </div>
-    </div>
+    </Panel>
   )
 }

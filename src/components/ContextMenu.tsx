@@ -5,10 +5,10 @@
 
 import { useEffect, useRef } from 'react'
 import useStore from '../store/useStore'
+import { Button, Panel } from './primitives'
 
 export function ContextMenu() {
   const contextMenu = useStore((s) => s.contextMenu)
-  const theme = useStore((s) => s.theme)
   const setContextMenu = useStore((s) => s.setContextMenu)
   const setDetailPanel = useStore((s) => s.setDetailPanel)
   const setInteractionMode = useStore((s) => s.setInteractionMode)
@@ -70,37 +70,34 @@ export function ContextMenu() {
     const displayName = getPersonDisplayName(personId)
 
     return (
-      <div
+      <Panel
         ref={menuRef}
         className="fixed font-mono text-xs z-50"
         style={{
           left: `${x}px`,
           top: `${y}px`,
-          backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-          border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-          color: theme === 'dark' ? '#ffffff' : '#000000',
         }}
       >
         <div className="py-1">
-          <button
-            className="w-full text-left px-3 py-1 hover:opacity-70"
+          <Button
+            className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               setDetailPanel({ kind: 'person', id: personId })
             })}
           >
             view details
-          </button>
-          <button
-            className="w-full text-left px-3 py-1 hover:opacity-70"
+          </Button>
+          <Button
+            className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               // Enter adding-relationship mode with empty type (panel will show type selector)
               setInteractionMode({ kind: 'adding-relationship', sourceId: personId, type: '', mutual: false })
             })}
           >
             add relationship
-          </button>
-          <button
-            className="w-full text-left px-3 py-1 hover:opacity-70"
+          </Button>
+          <Button
+            className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               const newName = prompt(`rename ${displayName}:`, displayName)
               if (newName && newName.trim()) {
@@ -115,10 +112,10 @@ export function ContextMenu() {
             })}
           >
             rename
-          </button>
-          <div className="border-t my-1" style={{ borderColor: theme === 'dark' ? '#ffffff' : '#000000' }} />
-          <button
-            className="w-full text-left px-3 py-1 hover:opacity-70"
+          </Button>
+          <div className="divider my-1" />
+          <Button
+            className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               const confirmed = confirm(`delete ${displayName}? this will also delete all associated claims.`)
               if (confirmed) {
@@ -127,9 +124,9 @@ export function ContextMenu() {
             })}
           >
             delete
-          </button>
+          </Button>
         </div>
-      </div>
+      </Panel>
     )
   }
 
@@ -138,28 +135,25 @@ export function ContextMenu() {
     const claimId = contextMenu.target.claimId
 
     return (
-      <div
+      <Panel
         ref={menuRef}
         className="fixed font-mono text-xs z-50"
         style={{
           left: `${x}px`,
           top: `${y}px`,
-          backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-          border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-          color: theme === 'dark' ? '#ffffff' : '#000000',
         }}
       >
         <div className="py-1">
-          <button
-            className="w-full text-left px-3 py-1 hover:opacity-70"
+          <Button
+            className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               setDetailPanel({ kind: 'claim', id: claimId })
             })}
           >
             view details
-          </button>
-          <button
-            className="w-full text-left px-3 py-1 hover:opacity-70"
+          </Button>
+          <Button
+            className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               const newType = prompt('change type to:')
               if (newType && newType.trim()) {
@@ -169,37 +163,34 @@ export function ContextMenu() {
             })}
           >
             change type
-          </button>
-          <div className="border-t my-1" style={{ borderColor: theme === 'dark' ? '#ffffff' : '#000000' }} />
-          <button
-            className="w-full text-left px-3 py-1 hover:opacity-70"
+          </Button>
+          <div className="divider my-1" />
+          <Button
+            className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               deleteClaim(claimId)
             })}
           >
             delete
-          </button>
+          </Button>
         </div>
-      </div>
+      </Panel>
     )
   }
 
   // Background menu
   return (
-    <div
+    <Panel
       ref={menuRef}
       className="fixed font-mono text-xs z-50"
       style={{
         left: `${x}px`,
         top: `${y}px`,
-        backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-        border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-        color: theme === 'dark' ? '#ffffff' : '#000000',
       }}
     >
       <div className="py-1">
-        <button
-          className="w-full text-left px-3 py-1 hover:opacity-70"
+        <Button
+          className="w-full text-left px-3 py-1"
           onClick={() => handleAction(() => {
             const name = prompt('person name:')
             if (name && name.trim()) {
@@ -210,16 +201,16 @@ export function ContextMenu() {
           })}
         >
           add person
-        </button>
-        <button
-          className="w-full text-left px-3 py-1 hover:opacity-70"
+        </Button>
+        <Button
+          className="w-full text-left px-3 py-1"
           onClick={() => handleAction(() => {
             setScope([])
           })}
         >
           reset view
-        </button>
+        </Button>
       </div>
-    </div>
+    </Panel>
   )
 }

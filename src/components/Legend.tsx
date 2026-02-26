@@ -6,6 +6,7 @@
 import { useMemo } from 'react'
 import useStore from '../store/useStore'
 import { scopeClaims } from '../data/permissions'
+import { Button, Panel } from './primitives'
 
 export function Legend() {
   const relConfigs = useStore((s) => s.relationshipTypeConfigs)
@@ -13,7 +14,6 @@ export function Legend() {
   const scope = useStore((s) => s.scope)
   const visibleTypes = useStore((s) => s.visibleRelationshipTypes)
   const legendVisible = useStore((s) => s.legendVisible)
-  const theme = useStore((s) => s.theme)
   const toggleType = useStore((s) => s.toggleRelationshipTypeVisibility)
   const setLegendVisible = useStore((s) => s.setLegendVisible)
 
@@ -24,17 +24,12 @@ export function Legend() {
 
   if (!legendVisible) {
     return (
-      <button
+      <Button
         onClick={() => setLegendVisible(true)}
-        className="absolute bottom-4 right-4 px-2 py-1 font-mono text-xs"
-        style={{
-          backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-          color: theme === 'dark' ? '#ffffff' : '#000000',
-          border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-        }}
+        className="absolute bottom-4 right-4"
       >
         show legend
-      </button>
+      </Button>
     )
   }
 
@@ -56,27 +51,17 @@ export function Legend() {
   }
 
   return (
-    <div
-      className="absolute bottom-4 right-4 p-3 max-w-xs font-mono"
-      style={{
-        backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-        border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-      }}
-    >
+    <Panel className="absolute bottom-4 right-4 p-3 max-w-xs font-mono">
       <div className="flex items-center justify-between mb-2">
-        <h3
-          className="text-xs"
-          style={{ color: theme === 'dark' ? '#ffffff' : '#000000' }}
-        >
+        <h3 className="text-xs text">
           legend
         </h3>
-        <button
+        <Button
           onClick={() => setLegendVisible(false)}
           className="text-xs"
-          style={{ color: theme === 'dark' ? '#ffffff' : '#000000' }}
         >
-          [x]
-        </button>
+          -
+        </Button>
       </div>
 
       <div className="space-y-1">
@@ -88,13 +73,13 @@ export function Legend() {
           return (
             <label
               key={type}
-              className="flex items-center gap-2 cursor-pointer px-1 py-0.5 text-xs"
+              className="label flex items-center gap-2 cursor-pointer px-1 py-0.5"
             >
               <input
                 type="checkbox"
                 checked={isVisible}
                 onChange={() => toggleType(type)}
-                className="w-3 h-3"
+                className="checkbox"
               />
               <svg width="20" height="2" className="flex-shrink-0">
                 <line
@@ -107,16 +92,13 @@ export function Legend() {
                   strokeDasharray={dashArray}
                 />
               </svg>
-              <span
-                className="flex-1"
-                style={{ color: theme === 'dark' ? '#ffffff' : '#000000' }}
-              >
+              <span className="flex-1">
                 {type}
               </span>
             </label>
           )
         })}
       </div>
-    </div>
+    </Panel>
   )
 }

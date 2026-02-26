@@ -9,6 +9,7 @@ import useStore from '../store/useStore'
 import { AutocompleteInput } from './AutocompleteInput'
 import type { AutocompleteOption } from './AutocompleteInput'
 import { scopeClaims } from '../data/permissions'
+import { Button, Input, Textarea, Panel } from './primitives'
 
 export function PersonDetailPanel() {
   const detailPanelState = useStore((s) => s.detailPanelState)
@@ -16,7 +17,6 @@ export function PersonDetailPanel() {
   const claims = useStore((s) => s.claims)
   const scope = useStore((s) => s.scope)
   const genderTypeConfigs = useStore((s) => s.genderTypeConfigs)
-  const theme = useStore((s) => s.theme)
   const updatePerson = useStore((s) => s.updatePerson)
   const setDetailPanel = useStore((s) => s.setDetailPanel)
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
@@ -163,26 +163,20 @@ export function PersonDetailPanel() {
   }
 
   return (
-    <div
+    <Panel
+      variant="bordered"
       className="fixed right-0 top-0 bottom-0 w-96 font-mono text-xs overflow-y-auto z-40"
       style={{
-        backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-        borderLeft: `2px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-        color: theme === 'dark' ? '#ffffff' : '#000000',
+        borderLeft: '2px solid var(--border)',
+        borderTop: 'none',
+        borderRight: 'none',
+        borderBottom: 'none',
       }}
     >
       <div className="p-4">
         <div className="flex items-center justify-between mb-4">
           <div className="font-bold text-base">person details</div>
-          <button
-            onClick={handleClose}
-            className="px-2 py-1"
-            style={{
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            }}
-          >
-            close
-          </button>
+          <Button onClick={handleClose}>close</Button>
         </div>
 
         {/* Names */}
@@ -191,56 +185,29 @@ export function PersonDetailPanel() {
           <div className="text-xs opacity-70 mb-2">first name is display name</div>
           {person.names.map((name, index) => (
             <div key={index} className="flex items-center gap-2 mb-2">
-              <div
-                className="flex-1 px-2 py-1"
-                style={{
-                  border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-                }}
-              >
+              <Panel className="flex-1 px-2 py-1">
                 {name}
-              </div>
-              <button
+              </Panel>
+              <Button
                 onClick={() => handleMoveNameUp(index)}
                 disabled={index === 0}
-                className="px-2 py-1"
-                style={{
-                  border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-                  opacity: index === 0 ? 0.3 : 1,
-                }}
               >
                 ↑
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => handleMoveNameDown(index)}
                 disabled={index === person.names.length - 1}
-                className="px-2 py-1"
-                style={{
-                  border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-                  opacity: index === person.names.length - 1 ? 0.3 : 1,
-                }}
               >
                 ↓
-              </button>
-              <button
-                onClick={() => handleRemoveName(index)}
-                className="px-2 py-1"
-                style={{
-                  border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-                }}
-              >
+              </Button>
+              <Button onClick={() => handleRemoveName(index)}>
                 ✕
-              </button>
+              </Button>
             </div>
           ))}
-          <button
-            onClick={handleAddName}
-            className="px-2 py-1 w-full"
-            style={{
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            }}
-          >
+          <Button onClick={handleAddName} className="w-full">
             + add name
-          </button>
+          </Button>
         </div>
 
         {/* Gender Type */}
@@ -257,69 +224,44 @@ export function PersonDetailPanel() {
         {/* Location */}
         <div className="mb-4">
           <div className="font-bold mb-2">location</div>
-          <input
+          <Input
             type="text"
             value={localLocation}
             onChange={(e) => setLocalLocation(e.target.value)}
             placeholder="location..."
-            className="w-full px-2 py-1"
-            style={{
-              backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-              color: theme === 'dark' ? '#ffffff' : '#000000',
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            }}
           />
         </div>
 
         {/* Social Media Link */}
         <div className="mb-4">
           <div className="font-bold mb-2">social media link</div>
-          <input
+          <Input
             type="url"
             value={localSocialMediaLink}
             onChange={(e) => setLocalSocialMediaLink(e.target.value)}
             placeholder="https://..."
-            className="w-full px-2 py-1"
-            style={{
-              backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-              color: theme === 'dark' ? '#ffffff' : '#000000',
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            }}
           />
         </div>
 
         {/* Notes */}
         <div className="mb-4">
           <div className="font-bold mb-2">notes</div>
-          <textarea
+          <Textarea
             value={localNotes}
             onChange={(e) => setLocalNotes(e.target.value)}
             placeholder="notes..."
             rows={4}
-            className="w-full px-2 py-1 font-mono"
-            style={{
-              backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-              color: theme === 'dark' ? '#ffffff' : '#000000',
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-              resize: 'vertical',
-            }}
           />
         </div>
 
         {/* Tags */}
         <div className="mb-4">
           <div className="font-bold mb-2">tags</div>
-          <input
+          <Input
             type="text"
             value={localTags}
             onChange={(e) => setLocalTags(e.target.value)}
             placeholder="tag1, tag2, tag3..."
-            className="w-full px-2 py-1"
-            style={{
-              backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-              color: theme === 'dark' ? '#ffffff' : '#000000',
-              border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-            }}
           />
         </div>
 
@@ -336,12 +278,9 @@ export function PersonDetailPanel() {
                 const perspectiveName = getPersonDisplayName(claim.perspectiveId)
 
                 return (
-                  <div
+                  <Panel
                     key={claim.id}
                     className="px-2 py-2 mb-2 cursor-pointer hover:opacity-70"
-                    style={{
-                      border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-                    }}
                     onClick={() => setDetailPanel({ kind: 'claim', id: claim.id })}
                   >
                     <div>
@@ -350,13 +289,13 @@ export function PersonDetailPanel() {
                     <div className="opacity-70">
                       type: {claim.type} · perspective: {perspectiveName}
                     </div>
-                  </div>
+                  </Panel>
                 )
               })}
             </div>
           )}
         </div>
       </div>
-    </div>
+    </Panel>
   )
 }

@@ -5,7 +5,7 @@
  */
 
 import { useState, useRef, useEffect, useMemo } from 'react'
-import useStore from '../store/useStore'
+import { Input, Panel } from './primitives'
 
 export interface AutocompleteOption {
   label: string
@@ -37,7 +37,6 @@ export function AutocompleteInput({
   const [selectedIndex, setSelectedIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
-  const theme = useStore((s) => s.theme)
 
   // Focus input on mount if requested
   useEffect(() => {
@@ -166,7 +165,7 @@ export function AutocompleteInput({
 
   return (
     <div className="relative">
-      <input
+      <Input
         ref={inputRef}
         type="text"
         value={inputValue}
@@ -174,21 +173,13 @@ export function AutocompleteInput({
         onKeyDown={handleKeyDown}
         onFocus={() => setIsOpen(true)}
         placeholder={placeholder}
-        className="w-full px-2 py-1 font-mono text-xs"
-        style={{
-          backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-          color: theme === 'dark' ? '#ffffff' : '#000000',
-          border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-        }}
       />
 
       {isOpen && allItems.length > 0 && (
-        <div
+        <Panel
           ref={dropdownRef}
           className="absolute z-50 w-full max-h-48 overflow-y-auto font-mono text-xs"
           style={{
-            backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-            border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
             borderTop: 'none',
             top: '100%',
             left: 0,
@@ -203,20 +194,17 @@ export function AutocompleteInput({
               style={{
                 backgroundColor:
                   index === selectedIndex
-                    ? theme === 'dark'
-                      ? '#333333'
-                      : '#eeeeee'
+                    ? 'var(--bgSubtle)'
                     : 'transparent',
-                color: theme === 'dark' ? '#ffffff' : '#000000',
               }}
             >
               {option.label}
               {option.count !== undefined && option.count > 0 && (
-                <span className="ml-2 opacity-50">({option.count})</span>
+                <span className="ml-2 text-subtle">({option.count})</span>
               )}
             </div>
           ))}
-        </div>
+        </Panel>
       )}
     </div>
   )
