@@ -25,6 +25,7 @@ export function GraphView() {
   // Get stable function references
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
   const updateNodePosition = useStore((s) => s.updateNodePosition)
+  const togglePerspective = useStore((s) => s.togglePerspective)
 
   // Memoize derived values to prevent infinite loops
   const scopedClaims = useMemo(() => {
@@ -42,9 +43,8 @@ export function GraphView() {
 
   // Stable handlers
   const handleNodeClick = useCallback((id: string, event: MouseEvent) => {
-    console.log('Node clicked:', id, event)
-    // TODO: Toggle perspective selection
-  }, [])
+    togglePerspective(id)
+  }, [togglePerspective])
 
   const handleNodeRightClick = useCallback((id: string, event: MouseEvent) => {
     console.log('Node right-clicked:', id, event)

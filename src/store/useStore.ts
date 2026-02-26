@@ -418,6 +418,44 @@ const useStore = create<Store>()(
         })
       },
 
+      togglePerspective: (personId: string) => {
+        set((s) => {
+          const current = s.scope
+
+          if (current.mode === 'omniscient') {
+            // Switch to single mode with this person
+            s.scope = { mode: 'single', perspectiveIds: [personId] }
+            return
+          }
+
+          const currentIds = current.perspectiveIds ?? []
+          const hasId = currentIds.includes(personId)
+
+          if (hasId) {
+            // Remove this person
+            const newIds = currentIds.filter((id) => id !== personId)
+            if (newIds.length === 0) {
+              // No perspectives selected → omniscient
+              s.scope = { mode: 'omniscient' }
+            } else if (newIds.length === 1) {
+              // One perspective → single mode
+              s.scope = { mode: 'single', perspectiveIds: newIds }
+            } else {
+              // Multiple perspectives → multi mode
+              s.scope = { mode: 'multi', perspectiveIds: newIds }
+            }
+          } else {
+            // Add this person
+            const newIds = [...currentIds, personId]
+            if (newIds.length === 1) {
+              s.scope = { mode: 'single', perspectiveIds: newIds }
+            } else {
+              s.scope = { mode: 'multi', perspectiveIds: newIds }
+            }
+          }
+        })
+      },
+
       getScopedClaims: () => {
         const { claims, scope } = get()
         return scopeClaims(Array.from(claims.values()), scope)

@@ -217,6 +217,7 @@ export interface StoreActions {
 
   // Scope & filtering
   setScope: (scope: PermissionScope) => void
+  togglePerspective: (personId: string) => void
   getScopedClaims: () => Claim[]
   toggleRelationshipTypeVisibility: (type: string) => void
   setTemporalFilter: (filter: 'all' | 'current' | 'ended') => void

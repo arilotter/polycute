@@ -1,6 +1,8 @@
 import { GraphView } from './graph/GraphView'
 import { Legend } from './components/Legend'
 import { ThemeToggle } from './components/ThemeToggle'
+import { TopBar } from './components/TopBar'
+import { Sidebar } from './components/Sidebar'
 import useStore from './store/useStore'
 
 export default function App() {
@@ -13,7 +15,19 @@ export default function App() {
         backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
       }}
     >
-      <GraphView />
+      <TopBar />
+      <Sidebar />
+      <div
+        className="absolute"
+        style={{
+          top: '33px',
+          left: '193px',
+          right: 0,
+          bottom: 0,
+        }}
+      >
+        <GraphView />
+      </div>
       <Legend />
       <ThemeToggle />
     </div>
