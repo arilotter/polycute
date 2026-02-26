@@ -3,15 +3,23 @@
  * Shows relationship types with visibility toggles
  */
 
+import { useMemo } from 'react'
 import useStore from '../store/useStore'
+import { scopeClaims } from '../data/permissions'
 
 export function Legend() {
   const relConfigs = useStore((s) => s.relationshipTypeConfigs)
-  const scopedClaims = useStore((s) => s.getScopedClaims())
+  const claims = useStore((s) => s.claims)
+  const scope = useStore((s) => s.scope)
   const visibleTypes = useStore((s) => s.visibleRelationshipTypes)
   const legendVisible = useStore((s) => s.legendVisible)
   const toggleType = useStore((s) => s.toggleRelationshipTypeVisibility)
   const setLegendVisible = useStore((s) => s.setLegendVisible)
+
+  // Memoize scoped claims to prevent infinite loops
+  const scopedClaims = useMemo(() => {
+    return scopeClaims(Array.from(claims.values()), scope)
+  }, [claims, scope])
 
   if (!legendVisible) {
     return (

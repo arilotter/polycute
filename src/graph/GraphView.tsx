@@ -25,7 +25,7 @@ export function GraphView() {
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
   const updateNodePosition = useStore((s) => s.updateNodePosition)
 
-  // Memoize derived values to prevent infinite loops
+  // Memoize derivedscopedClaims values to prevent infinite loops
   const scopedClaims = useMemo(() => {
     return scopeClaims(Array.from(claims.values()), scope)
   }, [claims, scope])
