@@ -5,7 +5,7 @@
 
 import { useEffect, useRef } from 'react'
 import useStore from '../store/useStore'
-import { button, Panel } from './primitives'
+import { Panel } from './primitives'
 
 export function ContextMenu() {
   const contextMenu = useStore((s) => s.contextMenu)

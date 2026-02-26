@@ -129,6 +129,7 @@ export interface UIState {
   detailPanelState: DetailPanelState | null
   interviewModeState: InterviewModeState | null
   debugMode: boolean
+  editPerspectiveId: string | null // null = omniscient (no specific perspective)
 }
 
 export type InteractionMode =
@@ -236,6 +237,7 @@ export interface StoreActions {
   toggleTheme: () => void
   setDebugMode: (enabled: boolean) => void
   toggleDebugMode: () => void
+  setEditPerspective: (id: string | null) => void
 
   // Layout
   wipeLayout: () => void

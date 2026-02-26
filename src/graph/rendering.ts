@@ -103,13 +103,11 @@ export function renderEdges(
   svg: SVGSVGElement,
   links: SimulationLink[],
   relConfigs: Map<string, RelationshipTypeConfig>,
-  visibleTypes: Set<string>,
   onEdgeClick?: (claimId: string, event: MouseEvent) => void,
   onEdgeRightClick?: (claimId: string, event: MouseEvent) => void,
   debugMode: boolean = false
 ): void {
   const edgeGroup = d3.select(svg).select<SVGGElement>('g.edges')
-
   // Bind data
   const edgeSelection = edgeGroup
     .selectAll<SVGGElement, SimulationLink>('g.edge')
@@ -141,11 +139,6 @@ export function renderEdges(
 
   // Merge enter + update
   const edgeMerge = edgeEnter.merge(edgeSelection)
-
-  // Update visibility based on type filter
-  edgeMerge.style('display', (d) => {
-    return visibleTypes.has(d.claim.type) ? null : 'none'
-  })
 
   // Update hit area stroke based on debug mode
   edgeMerge.select('line.hit-area')

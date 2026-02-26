@@ -22,6 +22,18 @@ export function useKeyboardShortcuts(shortcuts: Shortcut[], enabled = true) {
     if (!enabled) return
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't fire shortcuts when typing in input fields (except Escape)
+      const target = e.target as HTMLElement
+      const isTyping = target.tagName === 'INPUT' ||
+                       target.tagName === 'TEXTAREA' ||
+                       target.tagName === 'SELECT' ||
+                       target.isContentEditable
+
+      // Allow Escape to work even in input fields
+      if (isTyping && e.key !== 'Escape') {
+        return
+      }
+
       for (const shortcut of shortcuts) {
         const keyMatches = e.key.toLowerCase() === shortcut.key.toLowerCase()
         const ctrlMatches = shortcut.ctrl ? e.ctrlKey || e.metaKey : !e.ctrlKey && !e.metaKey

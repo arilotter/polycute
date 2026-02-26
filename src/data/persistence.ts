@@ -9,6 +9,7 @@ import { loadDataState, loadViewState, saveDataState, saveViewState } from './st
 import { PREBUILT_VIEWS } from '../types/synthesis'
 import type { SynthesisView } from '../types'
 import { now } from '../utils/dates'
+import { injectThemeVars } from '../styles/theme'
 
 let dataSaveTimeout: ReturnType<typeof setTimeout> | null = null
 let viewSaveTimeout: ReturnType<typeof setTimeout> | null = null
@@ -51,6 +52,10 @@ export function initPersistence(): void {
   if (savedViewState) {
     useStore.setState(savedViewState)
   }
+
+  // Always inject theme vars after loading state to ensure they match
+  const currentTheme = useStore.getState().theme
+  injectThemeVars(currentTheme)
 
   // Take initial history snapshot
   store.pushHistorySnapshot()

@@ -58,6 +58,7 @@ const useStore = create<Store>()(
       detailPanelState: null,
       interviewModeState: null,
       debugMode: false,
+      editPerspectiveId: null,
 
       // History
       history: {
@@ -545,6 +546,12 @@ const useStore = create<Store>()(
       toggleDebugMode: () => {
         set((s) => {
           s.debugMode = !s.debugMode
+        })
+      },
+
+      setEditPerspective: (id) => {
+        set((s) => {
+          s.editPerspectiveId = id
         })
       },
 

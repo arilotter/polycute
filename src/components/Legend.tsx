@@ -74,7 +74,7 @@ export function Legend() {
           return (
             <label
               key={type}
-              className="label flex items-center gap-2 cursor-pointer px-1 py-0.5"
+              className="flex items-center gap-2 px-1 py-0.5"
             >
               <Checkbox
                 checked={isVisible}

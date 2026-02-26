@@ -80,6 +80,20 @@ export function useD3Graph(
     }
   })
 
+  // Create stable wrapper functions that always call the latest callback from the ref
+  const stableOnNodeClick = useRef((id: string, event: MouseEvent) => {
+    callbacksRef.current.onNodeClick?.(id, event)
+  })
+  const stableOnNodeRightClick = useRef((id: string, event: MouseEvent) => {
+    callbacksRef.current.onNodeRightClick?.(id, event)
+  })
+  const stableOnEdgeClick = useRef((claimId: string, event: MouseEvent) => {
+    callbacksRef.current.onEdgeClick?.(claimId, event)
+  })
+  const stableOnEdgeRightClick = useRef((claimId: string, event: MouseEvent) => {
+    callbacksRef.current.onEdgeRightClick?.(claimId, event)
+  })
+
   useEffect(() => {
     const svg = svgRef.current
     if (!svg) return
@@ -98,12 +112,13 @@ export function useD3Graph(
       target: c.targetId,
       claim: c,
     }))
+    const edges = links.filter(link  => visibleTypes.has(link.claim.type))
 
     // Create or update simulation
     if (!simulationRef.current) {
       // First time: create simulation
       const simulation = d3Force.forceSimulation<SimulationNode, SimulationLink>(nodes)
-        .force('link', d3Force.forceLink<SimulationNode, SimulationLink>(links)
+        .force('link', d3Force.forceLink<SimulationNode, SimulationLink>(edges)
           .id((d) => d.id)
           .distance(120))
         .force('charge', d3Force.forceManyBody<SimulationNode>().strength(-300))
@@ -166,7 +181,7 @@ export function useD3Graph(
       // Update links
       const linkForce = simulation.force<d3Force.ForceLink<SimulationNode, SimulationLink>>('link')
       if (linkForce) {
-        linkForce.links(links)
+        linkForce.links(edges)
       }
 
       // Reheat gently (don't restart from scratch)
@@ -189,8 +204,8 @@ export function useD3Graph(
 
     // Render nodes and edges
     createArrowheadMarkers(svg, relConfigs)
-    renderNodes(svg, simulationNodes, genderConfigs, callbacksRef.current.getDisplayName, callbacksRef.current.onNodeClick, callbacksRef.current.onNodeRightClick, theme)
-    renderEdges(svg, links, relConfigs, visibleTypes, callbacksRef.current.onEdgeClick, callbacksRef.current.onEdgeRightClick, debugMode)
+    renderNodes(svg, simulationNodes, genderConfigs, callbacksRef.current.getDisplayName, stableOnNodeClick.current, stableOnNodeRightClick.current, theme)
+    renderEdges(svg, edges, relConfigs, stableOnEdgeClick.current, stableOnEdgeRightClick.current, debugMode)
 
     // Immediately update positions after rendering to sync edges with nodes
     updateNodePositions(svg)
@@ -231,6 +246,7 @@ export function useD3Graph(
     isFrozen,
     theme,
     debugMode,
+    visibleTypes.size
   ])
 
   // Cleanup on unmount

@@ -16,6 +16,7 @@ export function GraphView() {
   const people = useStore((s) => s.people)
   const claims = useStore((s) => s.claims)
   const scope = useStore((s) => s.scope)
+  const editPerspectiveId = useStore((s) => s.editPerspectiveId)
   const relConfigs = useStore((s) => s.relationshipTypeConfigs)
   const genderConfigs = useStore((s) => s.genderTypeConfigs)
   const visibleTypes = useStore((s) => s.visibleRelationshipTypes)
@@ -57,18 +58,12 @@ export function GraphView() {
         return
       }
 
-      // Determine perspective ID
-      if (scope.length === 0) {
-        // In omniscient mode (empty array), can't add relationships - need a perspective
-        alert('Please select a perspective first before adding relationships')
+      // Must have an edit perspective set to create relationships
+      if (!editPerspectiveId || !type) {
         return
       }
 
-      // Use the first selected perspective (or only one if single)
-      const perspectiveId = scope[0]
-      if (!perspectiveId || !type) {
-        return
-      }
+      const perspectiveId = editPerspectiveId
 
       // Add the claim
       addClaim(perspectiveId, sourceId, id, type, { mutual })
@@ -81,7 +76,7 @@ export function GraphView() {
 
     // Normal mode: open person details
     setDetailPanel({ kind: 'person', id })
-  }, [interactionMode, scope, addClaim, setInteractionMode, setDetailPanel])
+  }, [interactionMode, editPerspectiveId, addClaim, setInteractionMode, setDetailPanel])
 
   const handleNodeRightClick = useCallback((id: string, event: MouseEvent) => {
     setContextMenu({

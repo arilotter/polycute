@@ -3,14 +3,15 @@
  * Shows active perspective and allows quick switching
  */
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import useStore from '../store/useStore'
 import { Button, Select, Panel } from './primitives'
 import { Checkbox } from './primitives/Checkbox'
 
 export function TopBar() {
-  const scope = useStore((s) => s.scope)
   const people = useStore((s) => s.people)
+  const editPerspectiveId = useStore((s) => s.editPerspectiveId)
+  const setEditPerspective = useStore((s) => s.setEditPerspective)
   const setScope = useStore((s) => s.setScope)
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
   const toggleTheme = useStore((s) => s.toggleTheme)
@@ -31,27 +32,14 @@ export function TopBar() {
     })
   }, [people])
 
-  // Get display text for current scope
-  const scopeDisplay = useMemo(() => {
-    if (scope.length === 0) {
-      return 'everyone'
+  // Auto-select first person if no edit perspective is set
+  useEffect(() => {
+    if (!editPerspectiveId && peopleArray.length > 0 && peopleArray[0]) {
+      const firstPersonId = peopleArray[0].id
+      setEditPerspective(firstPersonId)
+      setScope([firstPersonId])
     }
-
-    if (scope.length === 1 && scope[0]) {
-      const person = people.get(scope[0])
-      return person ? getPersonDisplayName(person.id) : 'unknown'
-    }
-
-    // Multi mode: show comma-separated names
-    const names = scope
-      .map((id) => {
-        const person = people.get(id)
-        return person ? getPersonDisplayName(person.id) : null
-      })
-      .filter((name): name is string => name !== null)
-
-    return names.join(' + ')
-  }, [scope, people, getPersonDisplayName])
+  }, [editPerspectiveId, peopleArray, setEditPerspective, setScope])
 
   const handleWipeLocalStorage = () => {
     const confirmation = prompt('Type "im sure" to wipe all localStorage data:')
@@ -136,32 +124,28 @@ export function TopBar() {
       >
         {/* Left side */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <span>viewing:</span>
+          <span>edit as:</span>
           <Select
-            value={scope.length === 1 ? scope[0] : ''}
+            value={editPerspectiveId ?? ''}
             onChange={(e) => {
               const value = e.target.value
-              if (value === '') {
-                setScope([])
-              } else {
+              if (value) {
+                setEditPerspective(value)
                 setScope([value])
               }
             }}
           >
-            <option value="">everyone</option>
+            {peopleArray.length === 0 && <option value="">no people yet</option>}
             {peopleArray.map((person) => (
               <option key={person.id} value={person.id}>
                 {getPersonDisplayName(person.id)}
               </option>
             ))}
           </Select>
-          {scope.length > 1 && (
-            <span style={{ opacity: 0.7 }}>({scopeDisplay})</span>
-          )}
         </div>
 
         {/* Center */}
-        <span style={{ fontWeight: 'bold' }}>polycute</span>
+        <span style={{ fontWeight: 'bold' }}>{">w< ⊹₊˚‧︵‿₊୨ polycute ୧₊‿︵‧˚₊⊹ >w<"}</span>
 
         {/* Right side */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

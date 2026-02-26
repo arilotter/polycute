@@ -4,7 +4,7 @@
  * Shows type selector and mutual toggle, then waits for target node click
  */
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import useStore from '../store/useStore'
 import { AutocompleteInput } from './AutocompleteInput'
 import type { AutocompleteOption } from './AutocompleteInput'
@@ -18,16 +18,12 @@ export function AddRelationshipPanel() {
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
   const setInteractionMode = useStore((s) => s.setInteractionMode)
 
-  // Only show if in adding-relationship mode
-  if (interactionMode.kind !== 'adding-relationship') {
-    return null
-  }
+  // All hooks MUST be called before any conditional returns
+  const isAddingRelationship = interactionMode.kind === 'adding-relationship'
+  const sourceId = isAddingRelationship ? interactionMode.sourceId : ''
+  const type = isAddingRelationship ? interactionMode.type : ''
+  const mutual = isAddingRelationship ? interactionMode.mutual : false
 
-  const { sourceId, type, mutual } = interactionMode
-  const sourcePerson = people.get(sourceId)
-  const sourceDisplayName = sourcePerson ? getPersonDisplayName(sourceId) : 'unknown'
-
-  // If type is not yet set, show type selector
   const [showingTypeSelector, setShowingTypeSelector] = useState(!type)
   const [tempMutual, setTempMutual] = useState(mutual)
 
@@ -39,6 +35,22 @@ export function AddRelationshipPanel() {
       count: config.usageCount,
     }))
   }, [relationshipTypeConfigs])
+
+  // Sync state when mode changes
+  useEffect(() => {
+    if (isAddingRelationship) {
+      setShowingTypeSelector(!type)
+      setTempMutual(mutual)
+    }
+  }, [isAddingRelationship, type, mutual])
+
+  // Only show if in adding-relationship mode
+  if (!isAddingRelationship) {
+    return null
+  }
+
+  const sourcePerson = people.get(sourceId)
+  const sourceDisplayName = sourcePerson ? getPersonDisplayName(sourceId) : 'unknown'
 
   const handleTypeSelect = (selectedType: string) => {
     // Update mode with the selected type

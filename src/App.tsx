@@ -23,6 +23,7 @@ export default function App() {
   const setDetailPanel = useStore((s) => s.setDetailPanel)
   const setInterviewMode = useStore((s) => s.setInterviewMode)
   const setScope = useStore((s) => s.setScope)
+  const setEditPerspective = useStore((s) => s.setEditPerspective)
   const people = useStore((s) => s.people)
   const addPerson = useStore((s) => s.addPerson)
 
@@ -72,6 +73,7 @@ export default function App() {
       sessionEntries: [],
     })
     setScope([personId])
+    setEditPerspective(personId)
     setShowIntervieweeSelector(false)
   }
 
