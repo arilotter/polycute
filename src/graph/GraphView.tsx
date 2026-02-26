@@ -3,24 +3,38 @@
  * React wrapper that renders an SVG and hands it to D3
  */
 
-import { useRef, useMemo, useCallback } from 'react'
+import { useRef, useCallback } from 'react'
 import useStore from '../store/useStore'
 import { useD3Graph } from './useD3Graph'
 import { useD3Zoom } from './useD3Zoom'
+import { shallow } from 'zustand/shallow'
 
 export function GraphView() {
   const svgRef = useRef<SVGSVGElement>(null)
 
-  // Get data from store - use shallow selectors to avoid unnecessary re-renders
+  // Get data from store with proper memoization
   const people = useStore((s) => s.people)
-  const scopedClaims = useStore((s) => s.getScopedClaims())
+  const claims = useStore((s) => s.claims)
+  const scope = useStore((s) => s.scope)
   const relConfigs = useStore((s) => s.relationshipTypeConfigs)
   const genderConfigs = useStore((s) => s.genderTypeConfigs)
-  const visibleNodeIds = useStore((s) => s.getVisibleNodeIds())
   const visibleTypes = useStore((s) => s.visibleRelationshipTypes)
   const isFrozen = useStore((s) => s.isSimulationFrozen)
-  const getDisplayName = useStore((s) => s.getPersonDisplayName)
-  const updateNodePosition = useStore((s) => s.updateNodePosition)
+
+  // Get stable function references
+  const { getScopedClaims, getVisibleNodeIds, getPersonDisplayName, updateNodePosition } = useStore(
+    (s) => ({
+      getScopedClaims: s.getScopedClaims,
+      getVisibleNodeIds: s.getVisibleNodeIds,
+      getPersonDisplayName: s.getPersonDisplayName,
+      updateNodePosition: s.updateNodePosition,
+    }),
+    shallow
+  )
+
+  // Compute derived values (these will be memoized by the hook's dependencies)
+  const scopedClaims = getScopedClaims()
+  const visibleNodeIds = getVisibleNodeIds()
 
   // Stable handlers
   const handleNodeClick = useCallback((id: string, event: MouseEvent) => {
