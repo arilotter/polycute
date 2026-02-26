@@ -43,7 +43,7 @@ export function renderNodes(
   nodeEnter
     .append('path')
     .attr('class', 'node-shape')
-    .attr('stroke-width', 2)
+    .attr('stroke-width', 1)
 
   // Add label
   nodeEnter
@@ -51,8 +51,8 @@ export function renderNodes(
     .attr('class', 'node-label')
     .attr('text-anchor', 'middle')
     .attr('dy', NODE_SIZE + 15)
-    .attr('font-size', '12px')
-    .attr('font-family', 'system-ui, -apple-system, sans-serif')
+    .attr('font-size', '11px')
+    .attr('font-family', 'monospace')
     .style('pointer-events', 'none')
     .style('user-select', 'none')
 
@@ -70,12 +70,14 @@ export function renderNodes(
       const config = genderConfigs.get(d.genderType)
       return config?.color ?? '#888888'
     })
-    .attr('stroke', theme === 'dark' ? '#fff' : '#1f2937')
+    .attr('stroke', theme === 'dark' ? '#ffffff' : '#000000')
+    .attr('stroke-width', 1)
 
   // Update label text
   nodeMerge.select('text.node-label')
     .text((d) => getDisplayName(d.id))
-    .attr('fill', theme === 'dark' ? '#e5e7eb' : '#1f2937')
+    .attr('fill', theme === 'dark' ? '#ffffff' : '#000000')
+    .attr('font-family', 'monospace')
 
   // Add click handlers
   if (onNodeClick) {

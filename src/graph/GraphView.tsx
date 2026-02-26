@@ -20,6 +20,7 @@ export function GraphView() {
   const genderConfigs = useStore((s) => s.genderTypeConfigs)
   const visibleTypes = useStore((s) => s.visibleRelationshipTypes)
   const isFrozen = useStore((s) => s.isSimulationFrozen)
+  const theme = useStore((s) => s.theme)
 
   // Get stable function references
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
@@ -64,6 +65,7 @@ export function GraphView() {
     visibleNodeIds,
     visibleTypes,
     isFrozen,
+    theme,
     getDisplayName: getPersonDisplayName,
     updateNodePosition,
     onNodeClick: handleNodeClick,
@@ -76,8 +78,11 @@ export function GraphView() {
   return (
     <svg
       ref={svgRef}
-      className="w-full h-full bg-gray-950"
-      style={{ display: 'block' }}
+      className="w-full h-full"
+      style={{
+        display: 'block',
+        backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
+      }}
     >
       <defs />
       <g className="zoom-container">

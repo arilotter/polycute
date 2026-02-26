@@ -8,9 +8,9 @@ export default function App() {
 
   return (
     <div
-      className="relative w-full h-full transition-colors duration-200"
+      className="relative w-full h-full transition-colors"
       style={{
-        backgroundColor: theme === 'dark' ? '#0a0a0a' : '#f9fafb',
+        backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
       }}
     >
       <GraphView />

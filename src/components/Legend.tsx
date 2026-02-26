@@ -26,13 +26,14 @@ export function Legend() {
     return (
       <button
         onClick={() => setLegendVisible(true)}
-        className="absolute bottom-4 right-4 px-3 py-2 rounded text-sm transition-colors"
+        className="absolute bottom-4 right-4 px-2 py-1 font-mono text-xs transition-colors"
         style={{
-          backgroundColor: theme === 'dark' ? '#374151' : '#e5e7eb',
-          color: theme === 'dark' ? '#d1d5db' : '#374151',
+          backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
+          color: theme === 'dark' ? '#ffffff' : '#000000',
+          border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
         }}
       >
-        Show Legend
+        show legend
       </button>
     )
   }
@@ -56,29 +57,29 @@ export function Legend() {
 
   return (
     <div
-      className="absolute bottom-4 right-4 rounded-lg shadow-xl p-4 max-w-xs transition-colors"
+      className="absolute bottom-4 right-4 p-3 max-w-xs transition-colors font-mono"
       style={{
-        backgroundColor: theme === 'dark' ? '#1f2937' : '#ffffff',
-        border: theme === 'dark' ? 'none' : '1px solid #e5e7eb',
+        backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
+        border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
       }}
     >
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2">
         <h3
-          className="text-sm font-semibold"
-          style={{ color: theme === 'dark' ? '#e5e7eb' : '#1f2937' }}
+          className="text-xs"
+          style={{ color: theme === 'dark' ? '#ffffff' : '#000000' }}
         >
-          Legend
+          legend
         </h3>
         <button
           onClick={() => setLegendVisible(false)}
           className="text-xs"
-          style={{ color: theme === 'dark' ? '#9ca3af' : '#6b7280' }}
+          style={{ color: theme === 'dark' ? '#ffffff' : '#000000' }}
         >
-          Hide
+          [x]
         </button>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1">
         {types.map(({ type, config }) => {
           const isVisible = visibleTypes.has(type)
           const lineStyle = config?.lineStyle ?? 'solid'
@@ -87,26 +88,19 @@ export function Legend() {
           return (
             <label
               key={type}
-              className="flex items-center gap-3 cursor-pointer px-2 py-1 rounded transition-colors"
-              style={{
-                backgroundColor: isVisible
-                  ? theme === 'dark'
-                    ? '#374151'
-                    : '#f3f4f6'
-                  : 'transparent',
-              }}
+              className="flex items-center gap-2 cursor-pointer px-1 py-0.5 text-xs"
             >
               <input
                 type="checkbox"
                 checked={isVisible}
                 onChange={() => toggleType(type)}
-                className="w-4 h-4"
+                className="w-3 h-3"
               />
-              <svg width="30" height="2" className="flex-shrink-0">
+              <svg width="20" height="2" className="flex-shrink-0">
                 <line
                   x1="0"
                   y1="1"
-                  x2="30"
+                  x2="20"
                   y2="1"
                   stroke={config?.color ?? '#888'}
                   strokeWidth={config?.lineWidth ?? 2}
@@ -114,8 +108,8 @@ export function Legend() {
                 />
               </svg>
               <span
-                className="text-sm flex-1"
-                style={{ color: theme === 'dark' ? '#d1d5db' : '#374151' }}
+                className="flex-1"
+                style={{ color: theme === 'dark' ? '#ffffff' : '#000000' }}
               >
                 {type}
               </span>

@@ -11,14 +11,15 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="absolute top-4 right-4 px-3 py-2 rounded-lg font-medium transition-colors"
+      className="absolute top-4 right-4 px-2 py-1 font-mono text-xs transition-colors"
       style={{
-        backgroundColor: theme === 'dark' ? '#374151' : '#e5e7eb',
-        color: theme === 'dark' ? '#e5e7eb' : '#1f2937',
+        backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
+        color: theme === 'dark' ? '#ffffff' : '#000000',
+        border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
       }}
       title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
     >
-      {theme === 'dark' ? '☀️' : '🌙'}
+      {theme === 'dark' ? 'light' : 'dark'}
     </button>
   )
 }
