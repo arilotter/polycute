@@ -7,6 +7,7 @@ import { useMemo, useState, useEffect } from 'react'
 import useStore from '../store/useStore'
 import { Button, Dropdown, Panel } from './primitives'
 import { Checkbox } from './primitives/Checkbox'
+import { generateSampleData } from '../data/sampleData'
 
 export function TopBar() {
   const people = useStore((s) => s.people)
@@ -18,8 +19,6 @@ export function TopBar() {
   const theme = useStore((s) => s.theme)
   const debugMode = useStore((s) => s.debugMode)
   const toggleDebugMode = useStore((s) => s.toggleDebugMode)
-  const addPerson = useStore((s) => s.addPerson)
-  const addClaim = useStore((s) => s.addClaim)
 
   const [settingsOpen, setSettingsOpen] = useState(false)
 
@@ -53,53 +52,8 @@ export function TopBar() {
   }
 
   const handleGenerateDummyData = () => {
-    const names = [
-      ['Alice', 'Alice Johnson'],
-      ['Bob', 'Robert Smith'],
-      ['Charlie', 'Charles Brown'],
-      ['Diana', 'Diana Prince'],
-      ['Eve', 'Evelyn Davis'],
-      ['Frank', 'Franklin Miller'],
-      ['Grace', 'Grace Hopper'],
-      ['Henry', 'Henry Wilson'],
-    ]
-
-    const genderTypes = ['female', 'male', 'male', 'female', 'female', 'male', 'female', 'male']
-
-    const personIds: string[] = []
-
-    names.forEach(([name], index) => {
-      if (!name) return
-      const person = addPerson([name], genderTypes[index] ?? 'unknown')
-      personIds.push(person.id)
-    })
-
-    if (personIds[0] && personIds[1]) {
-      addClaim(personIds[0], personIds[0], personIds[1], 'friend', { mutual: true })
-    }
-    if (personIds[0] && personIds[2]) {
-      addClaim(personIds[0], personIds[0], personIds[2], 'colleague', { mutual: true })
-    }
-    if (personIds[1] && personIds[3]) {
-      addClaim(personIds[1], personIds[1], personIds[3], 'partner', { mutual: true })
-    }
-    if (personIds[2] && personIds[4]) {
-      addClaim(personIds[2], personIds[2], personIds[4], 'mentor', { mutual: false })
-    }
-    if (personIds[3] && personIds[5]) {
-      addClaim(personIds[3], personIds[3], personIds[5], 'sibling', { mutual: true })
-    }
-    if (personIds[4] && personIds[6]) {
-      addClaim(personIds[4], personIds[4], personIds[6], 'friend', { mutual: true })
-    }
-    if (personIds[5] && personIds[7]) {
-      addClaim(personIds[5], personIds[5], personIds[7], 'colleague', { mutual: true })
-    }
-    if (personIds[6] && personIds[0]) {
-      addClaim(personIds[6], personIds[6], personIds[0], 'mentor', { mutual: false })
-    }
-
-    alert('Dummy data generated! Created 8 people with relationships.')
+    generateSampleData()
+    alert('Sample data generated! Check console for details.')
     setSettingsOpen(false)
   }
 
