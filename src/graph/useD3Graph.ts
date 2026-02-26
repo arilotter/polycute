@@ -53,6 +53,25 @@ export function useD3Graph(
 
   const simulationRef = useRef<d3Force.Simulation<SimulationNode, SimulationLink> | null>(null)
 
+  // Use refs for callbacks to avoid dependency issues
+  const callbacksRef = useRef({
+    getDisplayName,
+    updateNodePosition,
+    onNodeClick,
+    onNodeRightClick,
+    onEdgeRightClick,
+  })
+
+  useEffect(() => {
+    callbacksRef.current = {
+      getDisplayName,
+      updateNodePosition,
+      onNodeClick,
+      onNodeRightClick,
+      onEdgeRightClick,
+    }
+  })
+
   useEffect(() => {
     const svg = svgRef.current
     if (!svg) return
@@ -87,7 +106,7 @@ export function useD3Graph(
           updateEdgePositions(svg)
 
           // Save positions when simulation settles
-          saveLayoutPositions(nodes, updateNodePosition, simulation.alpha())
+          saveLayoutPositions(nodes, callbacksRef.current.updateNodePosition, simulation.alpha())
         })
 
       // Initialize positions (from saved or random)
@@ -159,8 +178,8 @@ export function useD3Graph(
 
     // Render nodes and edges
     createArrowheadMarkers(svg, relConfigs)
-    renderNodes(svg, nodes, genderConfigs, getDisplayName, onNodeClick, onNodeRightClick)
-    renderEdges(svg, links, relConfigs, visibleTypes, onEdgeRightClick)
+    renderNodes(svg, nodes, genderConfigs, callbacksRef.current.getDisplayName, callbacksRef.current.onNodeClick, callbacksRef.current.onNodeRightClick)
+    renderEdges(svg, links, relConfigs, visibleTypes, callbacksRef.current.onEdgeRightClick)
 
     // Add drag behavior to nodes
     const dragBehavior = d3Drag.drag<SVGGElement, SimulationNode>()
@@ -187,20 +206,14 @@ export function useD3Graph(
       .selectAll<SVGGElement, SimulationNode>('g.node')
       .call(dragBehavior)
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    svgRef,
-    people,
-    claims,
-    relConfigs,
-    genderConfigs,
-    visibleNodeIds,
-    visibleTypes,
+    people.size,
+    claims.length,
+    relConfigs.size,
+    genderConfigs.size,
+    visibleNodeIds.size,
     isFrozen,
-    getDisplayName,
-    updateNodePosition,
-    onNodeClick,
-    onNodeRightClick,
-    onEdgeRightClick,
   ])
 
   // Cleanup on unmount

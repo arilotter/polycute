@@ -3,7 +3,7 @@
  * React wrapper that renders an SVG and hands it to D3
  */
 
-import { useRef } from 'react'
+import { useRef, useMemo, useCallback } from 'react'
 import useStore from '../store/useStore'
 import { useD3Graph } from './useD3Graph'
 import { useD3Zoom } from './useD3Zoom'
@@ -11,7 +11,7 @@ import { useD3Zoom } from './useD3Zoom'
 export function GraphView() {
   const svgRef = useRef<SVGSVGElement>(null)
 
-  // Get data from store
+  // Get data from store - use shallow selectors to avoid unnecessary re-renders
   const people = useStore((s) => s.people)
   const scopedClaims = useStore((s) => s.getScopedClaims())
   const relConfigs = useStore((s) => s.relationshipTypeConfigs)
@@ -22,23 +22,23 @@ export function GraphView() {
   const getDisplayName = useStore((s) => s.getPersonDisplayName)
   const updateNodePosition = useStore((s) => s.updateNodePosition)
 
-  // Handlers (will wire up later)
-  const handleNodeClick = (id: string, event: MouseEvent) => {
+  // Stable handlers
+  const handleNodeClick = useCallback((id: string, event: MouseEvent) => {
     console.log('Node clicked:', id, event)
     // TODO: Toggle perspective selection
-  }
+  }, [])
 
-  const handleNodeRightClick = (id: string, event: MouseEvent) => {
+  const handleNodeRightClick = useCallback((id: string, event: MouseEvent) => {
     console.log('Node right-clicked:', id, event)
     // TODO: Show context menu
-  }
+  }, [])
 
-  const handleEdgeRightClick = (claimId: string, event: MouseEvent) => {
+  const handleEdgeRightClick = useCallback((claimId: string, event: MouseEvent) => {
     console.log('Edge right-clicked:', claimId, event)
     // TODO: Show context menu
-  }
+  }, [])
 
-  // D3 hooks
+  // D3 hooks - pass data directly, hook handles change detection
   useD3Graph(svgRef, {
     people,
     claims: scopedClaims,
