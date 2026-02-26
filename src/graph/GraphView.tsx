@@ -24,6 +24,9 @@ export function GraphView() {
   const theme = useStore((s) => s.theme)
   const debugMode = useStore((s) => s.debugMode)
   const interactionMode = useStore((s) => s.interactionMode)
+  const activeSynthesisViewId = useStore((s) => s.activeSynthesisViewId)
+  const synthesisViews = useStore((s) => s.synthesisViews)
+  const runSynthesisQuery = useStore((s) => s.runSynthesisQuery)
 
   // Get stable function references
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
@@ -35,8 +38,41 @@ export function GraphView() {
 
   // Memoize derived values to prevent infinite loops
   const scopedClaims = useMemo(() => {
+    // Check if a synthesis view is active
+    if (activeSynthesisViewId) {
+      const view = synthesisViews.get(activeSynthesisViewId)
+      if (view) {
+        // Run synthesis query
+        const result = runSynthesisQuery(view.sql)
+
+        // Handle errors
+        if ('error' in result) {
+          console.error('Synthesis query error:', result.error)
+          return []
+        }
+
+        // Convert synthesis edges to Claim-like objects
+        // This is a temporary approach for v1 - ideally we'd refactor the graph to handle generic edges
+        const syntheticClaims = result.edges.map((edge) => ({
+          id: `synth-${edge.sourceId}-${edge.targetId}-${edge.type || 'unknown'}`,
+          perspectiveId: edge.perspectiveId as string || 'synthesis',
+          sourceId: edge.sourceId,
+          targetId: edge.targetId,
+          type: edge.type as string || 'relationship',
+          startDate: null,
+          endDate: null,
+          notes: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        }))
+
+        return syntheticClaims
+      }
+    }
+
+    // Default: use scoped claims
     return scopeClaims(Array.from(claims.values()), scope)
-  }, [claims, scope])
+  }, [claims, scope, activeSynthesisViewId, synthesisViews, runSynthesisQuery])
 
   const visibleNodeIds = useMemo(() => {
     const ids = new Set<string>()

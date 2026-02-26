@@ -8,7 +8,6 @@ import useStore from '../store/useStore'
 import { loadDataState, loadViewState, saveDataState, saveViewState } from './storage'
 import { PREBUILT_VIEWS } from '../types/synthesis'
 import type { SynthesisView } from '../types'
-import { now } from '../utils/dates'
 import { injectThemeVars } from '../styles/theme'
 
 let dataSaveTimeout: ReturnType<typeof setTimeout> | null = null
@@ -37,15 +36,18 @@ export function initPersistence(): void {
   for (const prebuilt of PREBUILT_VIEWS) {
     if (!synthesisViews.has(prebuilt.id)) {
       const view: SynthesisView = {
-        ...prebuilt,
-        isBuiltin: true,
-        createdAt: now(),
-        updatedAt: now(),
+        ...prebuilt
       }
       synthesisViews.set(prebuilt.id, view)
     }
   }
   useStore.setState({ synthesisViews })
+
+  // Set default active synthesis view to "omniscient" if none is set
+  const currentActiveSynthesisViewId = useStore.getState().activeSynthesisViewId
+  if (!currentActiveSynthesisViewId) {
+    useStore.setState({ activeSynthesisViewId: 'omniscient' })
+  }
 
   // Load saved view state
   const savedViewState = loadViewState()

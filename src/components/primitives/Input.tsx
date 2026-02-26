@@ -26,14 +26,3 @@ export const Textarea = ({ className = '', ...props }: TextareaProps) => {
     />
   )
 }
-
-interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {}
-
-export const Select = ({ className = '', ...props }: SelectProps) => {
-  return (
-    <select
-      className={`select ${className}`}
-      {...props}
-    />
-  )
-}

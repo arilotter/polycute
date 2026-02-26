@@ -3,6 +3,8 @@
  */
 
 export { Button } from './Button'
-export { Input, Textarea, Select } from './Input'
+export { Input, Textarea } from './Input'
 export { Panel } from './Panel'
 export { Text } from './Text'
+export { Dropdown } from './Dropdown'
+export type { DropdownOption } from './Dropdown'

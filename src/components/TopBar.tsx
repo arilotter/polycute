@@ -5,7 +5,7 @@
 
 import { useMemo, useState, useEffect } from 'react'
 import useStore from '../store/useStore'
-import { Button, Select, Panel } from './primitives'
+import { Button, Dropdown, Panel } from './primitives'
 import { Checkbox } from './primitives/Checkbox'
 
 export function TopBar() {
@@ -125,23 +125,18 @@ export function TopBar() {
         {/* Left side */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <span>edit as:</span>
-          <Select
+          <Dropdown
             value={editPerspectiveId ?? ''}
-            onChange={(e) => {
-              const value = e.target.value
-              if (value) {
+            onChange={(value) => {
                 setEditPerspective(value)
                 setScope([value])
-              }
             }}
-          >
-            {peopleArray.length === 0 && <option value="">no people yet</option>}
-            {peopleArray.map((person) => (
-              <option key={person.id} value={person.id}>
-                {getPersonDisplayName(person.id)}
-              </option>
-            ))}
-          </Select>
+            options={
+              peopleArray.map(p => ({
+                value: p.id,
+                label: getPersonDisplayName(p.id)
+              }))}
+          />
         </div>
 
         {/* Center */}

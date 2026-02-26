@@ -1,76 +1,36 @@
-# Theme System Refactor Plan
+# Design System & Theming Guide
 
-## Current State Analysis
+This document defines the visual design language and implementation patterns for polycute.
 
-### Problems Identified
+## Core Philosophy
 
-1. **122 instances of `theme === 'dark' ? x : y` ternaries** scattered across 13 component files
-2. **Mixed styling approaches**:
-   - Tailwind classes (`className="absolute top-4 right-4 px-2 py-1"`)
-   - Inline styles (`style={{ backgroundColor: theme === 'dark' ? '#000000' : '#ffffff' }}`)
-   - Hybrid approach (both on same element)
-3. **Repetitive patterns** for common elements:
-   - Buttons with borders
-   - Input fields
-   - Panels with borders
-   - Text colors
-4. **No component abstractions** - every styled element is rebuilt from scratch
-5. **Hard-coded color values** repeated everywhere (`#000000`, `#ffffff`)
+**Brutalist minimalism.** Sharp edges, monospace everything, high contrast, no gradients, no shadows, no border-radius.
 
-### Affected Files
+### Visual Principles
 
-Components with heavy theme logic:
-- `TopBar.tsx` (21 theme checks)
-- `PersonDetailPanel.tsx` (22 theme checks)
-- `ClaimDetailPanel.tsx` (18 theme checks)
-- `ContextMenu.tsx` (11 theme checks)
-- `Sidebar.tsx` (6 theme checks)
-- `Legend.tsx` (8 theme checks)
-- `AddRelationshipPanel.tsx` (9 theme checks)
-- `SettingsModal.tsx` (10 theme checks)
-- `AutocompleteInput.tsx` (7 theme checks)
-- And more...
+1. **Monospace typography everywhere** - Labels, buttons, inputs, panels. No exceptions.
+2. **Sharp corners only** - Never use `border-radius` or `rounded` classes
+3. **High contrast** - Pure black/white as primary colors
+4. **Flat design** - No shadows, gradients, or depth effects
+5. **Single-pixel borders** - Always `1px solid var(--border)`
+6. **Semantic spacing** - Use consistent padding/margin values
 
-## Proposed Solution
+## Theme System
 
-### Approach: CSS-in-TS with Theme Provider
+### CSS Variables
 
-**Why CSS-in-TS over Tailwind:**
-1. Type-safe theming
-2. Dynamic theme switching without className bloat
-3. Reusable styled components
-4. Better integration with theme context
-5. Cleaner separation of concerns
+All colors are defined as CSS custom properties and injected at runtime:
 
-**Library Choice: Vanilla Extract or Styled Components?**
-
-Recommendation: **Vanilla Extract**
-- Zero-runtime CSS-in-TS
-- Type-safe themes
-- Works with Vite out of the box
-- No runtime overhead
-- CSS variables for theme switching
-
-Alternative: Keep it simple with **CSS custom properties + TypeScript utilities**
-- No new dependencies
-- Use CSS variables for theming
-- TypeScript utilities for type-safe styling
-- Most aligned with existing minimalist approach
-
-### Phase 1: Create Theme System Foundation
-
-#### 1.1 Define Theme Types
 ```typescript
 // src/styles/theme.ts
 export const themes = {
   dark: {
-    bg: '#000000',
-    fg: '#ffffff',
-    border: '#ffffff',
-    bgSubtle: '#111111',
-    fgSubtle: '#888888',
-    danger: '#ff0000',
-    // ... more semantic colors
+    bg: '#000000',           // Background
+    fg: '#ffffff',           // Foreground text
+    border: '#ffffff',       // Borders
+    bgSubtle: '#111111',     // Subtle background (unused currently)
+    fgSubtle: '#888888',     // Subtle text (unused currently)
+    danger: '#ff0000',       // Danger/delete actions
   },
   light: {
     bg: '#ffffff',
@@ -81,15 +41,30 @@ export const themes = {
     danger: '#ff0000',
   },
 } as const
-
-export type Theme = typeof themes.dark
-export type ThemeMode = keyof typeof themes
 ```
 
-#### 1.2 Create CSS Variable System
+### Usage
+
+Always reference theme colors via CSS variables:
+
+```css
+/* ✓ Correct */
+background-color: var(--bg);
+color: var(--fg);
+border: 1px solid var(--border);
+
+/* ✗ Wrong */
+background-color: #000000;
+color: theme === 'dark' ? '#ffffff' : '#000000';
+```
+
+### Theme Switching
+
+Theme is injected via `injectThemeVars()` which sets CSS custom properties on `:root`. Called once on load and when theme changes.
+
 ```typescript
-// src/styles/inject.ts
-export function injectThemeVars(mode: ThemeMode) {
+// src/styles/theme.ts
+export function injectThemeVars(mode: 'light' | 'dark') {
   const theme = themes[mode]
   const root = document.documentElement
 
@@ -99,180 +74,291 @@ export function injectThemeVars(mode: ThemeMode) {
 }
 ```
 
-#### 1.3 Create Styled Component Primitives
-```typescript
-// src/components/primitives/Button.tsx
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'default' | 'danger'
-}
+## Component Primitives
 
-export const Button = ({ variant = 'default', className, ...props }: ButtonProps) => {
+All UI components use a small set of primitive components defined in `src/components/primitives/`.
+
+### Button
+
+```tsx
+import { Button } from './primitives'
+
+// Standard button
+<Button onClick={handleClick}>save</Button>
+
+// Danger variant
+<Button onClick={handleDelete} variant="danger">delete</Button>
+```
+
+Styling: `src/styles/primitives.css`
+- Font: monospace, 0.75rem (12px)
+- Padding: 0.25rem 0.5rem
+- Border: 1px solid var(--border)
+- Hover: opacity 0.7
+
+### Input
+
+```tsx
+import { Input } from './primitives'
+
+<Input
+  value={name}
+  onChange={(e) => setName(e.target.value)}
+  placeholder="enter name"
+/>
+```
+
+Styling:
+- Font: monospace, 0.75rem
+- Padding: 0.25rem 0.5rem
+- Border: 1px solid var(--border)
+- Background: var(--bg)
+- Color: var(--fg)
+
+### Panel
+
+```tsx
+import { Panel } from './primitives'
+
+<Panel className="p-4">
+  {/* content */}
+</Panel>
+```
+
+Styling:
+- Background: var(--bg)
+- Border: 1px solid var(--border)
+- No padding by default (add via className)
+
+### Text
+
+```tsx
+import { Text } from './primitives'
+
+<Text>normal text</Text>
+<Text variant="label">label text</Text>
+<Text variant="subtle">subtle text</Text>
+```
+
+Variants:
+- `default`: var(--fg)
+- `label`: var(--fg), font-weight bold
+- `subtle`: opacity 0.6
+
+### Checkbox
+
+```tsx
+import { Checkbox } from './primitives/Checkbox'
+
+<Checkbox
+  checked={isChecked}
+  onChange={() => setIsChecked(!isChecked)}
+/>
+```
+
+Styling:
+- Custom checkbox rendering (not native input)
+- Border: 1px solid var(--border)
+- Checked: filled with var(--fg)
+
+### Select
+
+```tsx
+import { Select } from './primitives'
+
+<Select value={selected} onChange={(e) => setSelected(e.target.value)}>
+  <option value="a">option a</option>
+  <option value="b">option b</option>
+</Select>
+```
+
+Styling:
+- Font: monospace, 0.75rem
+- Border: 1px solid var(--border)
+- Background: var(--bg)
+
+## Layout Patterns
+
+### Fixed Positioning
+
+Use absolute positioning for fixed UI elements:
+
+```tsx
+// Top bar
+<div className="absolute top-0 left-0 right-0" style={{ height: '33px' }}>
+
+// Sidebar
+<div className="absolute top-[33px] left-0 bottom-0" style={{ width: '193px' }}>
+
+// Main content
+<div className="absolute top-[33px] left-[193px] right-0 bottom-0">
+```
+
+### Borders
+
+Always use CSS variables for borders:
+
+```tsx
+style={{
+  borderRight: '1px solid var(--border)',
+  borderBottom: '1px solid var(--border)',
+}}
+```
+
+Set `borderTop: 'none'` etc. explicitly when needed to avoid conflicts.
+
+### Spacing
+
+Common spacing values (in CSS or Tailwind):
+- `0.25rem` / `p-1` - Tight padding
+- `0.5rem` / `p-2` - Default padding
+- `0.75rem` / `p-3` - Comfortable padding
+- `1rem` / `p-4` - Spacious padding
+
+## Anti-Patterns
+
+### ✗ Don't Use Theme Ternaries
+
+```tsx
+// ✗ Wrong
+<div style={{
+  backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
+  color: theme === 'dark' ? '#ffffff' : '#000000',
+}}>
+```
+
+```tsx
+// ✓ Correct
+<div style={{
+  backgroundColor: 'var(--bg)',
+  color: 'var(--fg)',
+}}>
+```
+
+### ✗ Don't Use border-radius
+
+```tsx
+// ✗ Wrong
+<button className="rounded-lg">
+
+// ✓ Correct
+<button>
+```
+
+### ✗ Don't Mix Styling Approaches
+
+```tsx
+// ✗ Wrong - mixing Tailwind and inline styles for same property
+<div className="bg-black" style={{ backgroundColor: '#000000' }}>
+
+// ✓ Correct - use one approach
+<div style={{ backgroundColor: 'var(--bg)' }}>
+```
+
+### ✗ Don't Hardcode Colors
+
+```tsx
+// ✗ Wrong
+<div style={{ borderColor: '#ffffff' }}>
+
+// ✓ Correct
+<div style={{ borderColor: 'var(--border)' }}>
+```
+
+## Component Guidelines
+
+### Building New Components
+
+1. Use primitive components (`Button`, `Input`, `Panel`, etc.)
+2. Reference theme via CSS variables only
+3. Use monospace font (font-mono or primitives handle this)
+4. Sharp corners always (no border-radius)
+5. Consistent spacing (0.25rem, 0.5rem, 0.75rem, 1rem)
+
+### Example Component
+
+```tsx
+import { Button, Input, Panel } from './primitives'
+
+export function MyComponent() {
   return (
-    <button
-      className={`btn btn-${variant} ${className || ''}`}
-      {...props}
-    />
+    <Panel className="p-3 font-mono text-xs">
+      <div className="mb-2 font-bold">Title</div>
+      <Input placeholder="enter value" />
+      <div className="flex gap-2 mt-2">
+        <Button>cancel</Button>
+        <Button variant="danger">delete</Button>
+      </div>
+    </Panel>
   )
 }
 ```
 
-```css
-/* src/styles/primitives.css */
-.btn {
-  padding: 0.25rem 0.5rem;
-  font-family: monospace;
-  font-size: 0.75rem;
-  background-color: var(--bg);
-  color: var(--fg);
-  border: 1px solid var(--border);
-  cursor: pointer;
-}
+## Tailwind Usage
 
-.btn:hover {
-  opacity: 0.7;
-}
+Tailwind is used **only** for:
+- Layout utilities (`flex`, `grid`, `absolute`, `relative`)
+- Spacing utilities (`p-*`, `m-*`, `gap-*`)
+- Typography sizing (`text-xs`, `text-sm`)
+- Font family (`font-mono`)
 
-.btn-danger {
-  color: var(--danger);
-  border-color: var(--danger);
-}
+Tailwind is **not** used for:
+- Colors (use CSS variables)
+- Borders (use inline styles with CSS variables)
+- Rounded corners (we don't use them)
+- Shadows (we don't use them)
+
+## Adding New Themes
+
+To add a new theme (e.g., "high-contrast"):
+
+1. Add to `themes` object in `src/styles/theme.ts`:
+   ```typescript
+   export const themes = {
+     dark: { /* ... */ },
+     light: { /* ... */ },
+     highContrast: {
+       bg: '#000000',
+       fg: '#ffff00',
+       border: '#ffff00',
+       // ...
+     },
+   }
+   ```
+
+2. Update `ThemeMode` type:
+   ```typescript
+   export type ThemeMode = 'dark' | 'light' | 'highContrast'
+   ```
+
+3. Add UI to select it in `TopBar.tsx` or `SettingsModal.tsx`
+
+That's it! All components automatically support the new theme via CSS variables.
+
+## File Structure
+
+```
+src/
+├── styles/
+│   ├── theme.ts          # Theme definitions + injection
+│   ├── primitives.css    # Primitive component styles
+│   └── index.css         # Global styles
+├── components/
+│   ├── primitives/       # Reusable primitive components
+│   │   ├── Button.tsx
+│   │   ├── Input.tsx
+│   │   ├── Panel.tsx
+│   │   ├── Text.tsx
+│   │   ├── Checkbox.tsx
+│   │   └── Select.tsx
+│   └── [features]        # Feature components use primitives
 ```
 
-### Phase 2: Create Component Primitives
+## Summary
 
-Build reusable styled primitives:
-
-1. **`<Button>`** - Standard button with variants
-2. **`<Input>`** - Text input with theme
-3. **`<Panel>`** - Container with border
-4. **`<Text>`** - Themed text with variants (body, label, subtle)
-5. **`<Checkbox>`** - Themed checkbox
-6. **`<Select>`** - Themed select dropdown
-
-### Phase 3: Refactor Components by Priority
-
-#### High Priority (most theme ternaries)
-1. `PersonDetailPanel.tsx` (22 → ~5)
-2. `TopBar.tsx` (21 → ~8)
-3. `ClaimDetailPanel.tsx` (18 → ~5)
-4. `ContextMenu.tsx` (11 → ~3)
-
-#### Medium Priority
-5. `SettingsModal.tsx` (10 → ~3)
-6. `AddRelationshipPanel.tsx` (9 → ~3)
-7. `Legend.tsx` (8 → ~3)
-8. `AutocompleteInput.tsx` (7 → ~2)
-
-#### Low Priority
-9. `Sidebar.tsx` (6 → ~2)
-10. Remaining components
-
-### Phase 4: Remove Tailwind (Optional)
-
-If keeping Tailwind:
-- Use only for layout utilities (flex, grid, positioning)
-- Remove from theme-dependent properties
-
-If removing Tailwind:
-- Replace utility classes with CSS equivalents
-- Use CSS modules or vanilla CSS files
-- Keep codebase dependency-light
-
-## Implementation Strategy
-
-### Step-by-step Execution
-
-1. **Create theme system** (`src/styles/theme.ts`, `src/styles/inject.ts`)
-2. **Add CSS variables** to global styles
-3. **Build primitive components** (`src/components/primitives/`)
-4. **Refactor one high-priority component** as proof of concept
-5. **Iterate through remaining components**
-6. **Remove theme ternaries** from all components
-7. **Clean up unused Tailwind classes** (if decided)
-
-### Migration Example
-
-**Before:**
-```tsx
-<button
-  onClick={handleClose}
-  className="px-2 py-1"
-  style={{
-    border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,
-    backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
-    color: theme === 'dark' ? '#ffffff' : '#000000',
-  }}
->
-  close
-</button>
-```
-
-**After:**
-```tsx
-<Button onClick={handleClose}>
-  close
-</Button>
-```
-
-### Estimated Impact
-
-- **Lines of code removed**: ~400-500 lines of repetitive style logic
-- **Components simplified**: All 13 components significantly cleaner
-- **Maintainability**: Single source of truth for theme colors
-- **Performance**: Marginal improvement (fewer inline style recalculations)
-- **Developer experience**: Massive improvement (no more copy-paste styling)
-
-## Alternative Approaches Considered
-
-### 1. Keep Tailwind + Add Theme Plugin
-- Pros: Familiar, fast to write
-- Cons: Still requires className ternaries, CSS bundle bloat
-
-### 2. Emotion / Styled Components
-- Pros: Popular, well-documented
-- Cons: Runtime overhead, adds dependencies
-
-### 3. Plain CSS + BEM
-- Pros: No dependencies, simple
-- Cons: No type safety, manual class management
-
-### 4. Recommended: CSS Variables + Primitives + Minimal Utils
-- Pros: Zero dependencies, fast, type-safe, simple
-- Cons: Requires building primitives from scratch
-
-## Success Metrics
-
-- [ ] Reduce `theme === 'dark'` occurrences from 122 to < 10
-- [ ] All components use primitive components
-- [ ] Single theme definition file
-- [ ] CSS bundle size manageable
-- [ ] No runtime performance regression
-- [ ] Easy to add new theme variants
-
-## Timeline Estimate
-
-- **Phase 1**: 1-2 hours (foundation)
-- **Phase 2**: 2-3 hours (primitives)
-- **Phase 3**: 3-4 hours (component refactoring)
-- **Phase 4**: 1-2 hours (Tailwind cleanup, optional)
-
-**Total**: 7-11 hours of focused work
-
-## Questions for Discussion
-
-1. Keep Tailwind for layout utilities only, or remove completely?
-2. Use CSS modules, vanilla CSS, or inline styles for primitives?
-3. Priority on minimizing dependencies vs. developer convenience?
-4. Should we support more than 2 themes in the future?
-
-## Recommendation
-
-**Go with CSS Variables + Primitive Components + Drop Tailwind**
-
-Reasoning:
-- Aligns with the minimalist, clean aesthetic of the app
-- No runtime overhead
-- Type-safe through TypeScript utilities
-- Easy to maintain
-- Single source of truth
-- Can iterate quickly without fighting with Tailwind
+- **Brutalist aesthetic**: Sharp, monospace, high contrast, no frills
+- **CSS variables**: Single source of truth for theme colors
+- **Primitive components**: Reusable, styled building blocks
+- **No theme ternaries**: CSS variables handle theme switching
+- **No border-radius**: Sharp corners only
+- **Minimal dependencies**: CSS + primitives, no CSS-in-JS runtime

@@ -58,6 +58,7 @@ export type PermissionScope = string[]
 export interface SynthesisView {
   id: string
   name: string
+  description: string
   sql: string
   visualMapping: VisualMapping
   isBuiltin: boolean
@@ -209,10 +210,11 @@ export interface StoreActions {
   updateGenderTypeConfig: (type: string, partial: Partial<GenderTypeConfig>) => GenderTypeConfig
 
   // Synthesis
-  addSynthesisView: (name: string, sql: string, visualMapping: VisualMapping) => SynthesisView
+  addSynthesisView: (name: string, description: string, sql: string, visualMapping: VisualMapping) => SynthesisView
   updateSynthesisView: (id: string, partial: Partial<SynthesisView>) => SynthesisView
   deleteSynthesisView: (id: string) => void
   setActiveSynthesisView: (id: string | null) => void
+  runSynthesisQuery: (sql: string) => SynthesisGraphData | { error: string }
 
   // Scope & filtering
   setScope: (scope: PermissionScope) => void

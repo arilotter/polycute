@@ -1,17 +1,11 @@
 // Additional synthesis-specific types
 
-export interface PrebuiltView {
-  id: string
-  name: string
-  description: string
-  sql: string
-  visualMapping: import('./index').VisualMapping
-}
+import { SynthesisView } from ".";
 
 // Prebuilt synthesis view definitions
 // These are loaded into the store on startup
 
-export const PREBUILT_VIEWS: PrebuiltView[] = [
+export const PREBUILT_VIEWS: SynthesisView[] = ([
   {
     id: 'omniscient',
     name: 'Omniscient',
@@ -109,4 +103,37 @@ export const PREBUILT_VIEWS: PrebuiltView[] = [
       fixedEdgeOpacity: 1,
     },
   },
-]
+  {
+    id: 'mutually-confirmed',
+    name: 'Mutually Confirmed',
+    description: 'Both people self-reported the same type about each other',
+    sql: `
+      SELECT
+        c1.sourceId,
+        c1.targetId,
+        c1.type
+      FROM claims_temp c1
+      JOIN claims_temp c2
+        ON c1.sourceId = c2.targetId
+        AND c1.targetId = c2.sourceId
+        AND c1.type = c2.type
+        AND c1.perspectiveId = c1.sourceId
+        AND c2.perspectiveId = c2.sourceId
+    `,
+    visualMapping: {
+      edgeColor: 'type',
+      edgeWidth: 'fixed',
+      edgeOpacity: 'fixed',
+      edgeStyle: 'type',
+      nodeSize: 'fixed',
+      fixedEdgeWidth: 3,
+      fixedEdgeOpacity: 1,
+    },
+  },
+] satisfies Array<Omit<SynthesisView, 'createdAt' | 'updatedAt' |'isBuiltin'>>)
+.map(v => ({
+  ...v,
+  createdAt: "",
+  updatedAt: "",
+  isBuiltin: true
+} satisfies SynthesisView))

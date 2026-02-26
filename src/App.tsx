@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { GraphView } from './graph/GraphView'
 import { Legend } from './components/Legend'
 import { TopBar } from './components/TopBar'
-import { Sidebar } from './components/Sidebar'
+import { ViewsPanel } from './components/ViewsPanel'
 import { ContextMenu } from './components/ContextMenu'
 import { AddRelationshipPanel } from './components/AddRelationshipPanel'
 import { PersonDetailPanel } from './components/PersonDetailPanel'
@@ -92,12 +92,19 @@ export default function App() {
       }}
     >
       <TopBar />
-      <Sidebar />
+      <div
+        className="absolute top-[33px] left-0 bottom-0 w-64"
+        style={{
+          borderRight: '1px solid var(--border)',
+        }}
+      >
+        <ViewsPanel />
+      </div>
       <div
         className="absolute"
         style={{
           top: '33px',
-          left: '193px',
+          left: '257px', // w-64 = 256px + 1px border
           right: 0,
           bottom: 0,
         }}

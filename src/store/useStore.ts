@@ -15,6 +15,7 @@ import type {
   PerspectiveExportData,
   PersonMatch,
   DataState,
+  SynthesisGraphData,
 } from '../types'
 import { generateId } from '../utils/ids'
 import { now } from '../utils/dates'
@@ -22,6 +23,7 @@ import { getNextColor, getNextShape } from '../utils/colors'
 import { scopeClaims } from '../data/permissions'
 import { anonymousMapper } from '../utils/anonymous'
 import { injectThemeVars } from '../styles/theme'
+import { runSynthesisQuery as runQuery, mapQueryResultToGraphData } from '../synthesis/engine'
 
 type Store = AppState & StoreActions
 
@@ -333,6 +335,7 @@ const useStore = create<Store>()(
       // Synthesis actions
       addSynthesisView: (
         name: string,
+        description  :string,
         sql: string,
         visualMapping: VisualMapping
       ) => {
@@ -340,6 +343,7 @@ const useStore = create<Store>()(
         const view: SynthesisView = {
           id,
           name,
+          description,
           sql,
           visualMapping,
           isBuiltin: false,
@@ -409,6 +413,22 @@ const useStore = create<Store>()(
             s.previousScope = null
           }
         })
+      },
+
+      runSynthesisQuery: (
+        sql: string
+      ): SynthesisGraphData | { error: string } => {
+        const state = get()
+
+        // Get all claims and people
+        const allClaims = Array.from(state.claims.values())
+        const allPeople = Array.from(state.people.values())
+
+        // Run the query with current scope
+        const result = runQuery(sql, allClaims, allPeople, state.scope)
+
+        // Map results to graph data
+        return mapQueryResultToGraphData(result)
       },
 
       // Scope & filtering actions
