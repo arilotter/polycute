@@ -104,7 +104,9 @@ export function renderEdges(
   links: SimulationLink[],
   relConfigs: Map<string, RelationshipTypeConfig>,
   visibleTypes: Set<string>,
-  onEdgeRightClick?: (claimId: string, event: MouseEvent) => void
+  onEdgeClick?: (claimId: string, event: MouseEvent) => void,
+  onEdgeRightClick?: (claimId: string, event: MouseEvent) => void,
+  debugMode: boolean = false
 ): void {
   const edgeGroup = d3.select(svg).select<SVGGElement>('g.edges')
 
@@ -128,7 +130,7 @@ export function renderEdges(
     .append('line')
     .attr('class', 'hit-area')
     .attr('stroke', 'transparent')
-    .attr('stroke-width', 20)
+    .attr('stroke-width', 30)
     .style('cursor', 'pointer')
 
   // Add visible line
@@ -145,8 +147,12 @@ export function renderEdges(
     return visibleTypes.has(d.claim.type) ? null : 'none'
   })
 
-  // Update line styles
-  edgeMerge.selectAll<SVGLineElement, SimulationLink>('line')
+  // Update hit area stroke based on debug mode
+  edgeMerge.select('line.hit-area')
+    .attr('stroke', debugMode ? 'rgba(255, 0, 0, 0.3)' : 'transparent')
+
+  // Update visual line styles only
+  edgeMerge.select<SVGLineElement>('line.visual')
     .attr('stroke', (d: SimulationLink) => {
       const config = relConfigs.get(d.claim.type)
       return config?.color ?? '#888888'
@@ -177,6 +183,15 @@ export function renderEdges(
       const markerId = `arrowhead-${color.replace('#', '')}`
       return `url(#${markerId})`
     })
+
+  // Add click handler
+  if (onEdgeClick) {
+    edgeMerge.select('line.hit-area').on('click', (event, d) => {
+      event.preventDefault()
+      event.stopPropagation()
+      onEdgeClick(d.claim.id, event)
+    })
+  }
 
   // Add right-click handler
   if (onEdgeRightClick) {

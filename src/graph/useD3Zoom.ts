@@ -8,7 +8,8 @@ import * as d3Zoom from 'd3-zoom'
 
 export function useD3Zoom(
   svgRef: RefObject<SVGSVGElement | null>,
-  onZoomChange?: (transform: d3Zoom.ZoomTransform) => void
+  onZoomChange?: (transform: d3Zoom.ZoomTransform) => void,
+  onZoomStart?: () => void
 ): {
   resetZoom: () => void
   setZoom: (transform: d3Zoom.ZoomTransform) => void
@@ -24,6 +25,9 @@ export function useD3Zoom(
 
     const zoom = d3Zoom.zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.1, 4])
+      .on('start', () => {
+        onZoomStart?.()
+      })
       .on('zoom', (event: d3Zoom.D3ZoomEvent<SVGSVGElement, unknown>) => {
         zoomContainer.attr('transform', event.transform.toString())
         onZoomChange?.(event.transform)
@@ -35,7 +39,7 @@ export function useD3Zoom(
     return () => {
       svgSelection.on('.zoom', null)
     }
-  }, [svgRef, onZoomChange])
+  }, [svgRef, onZoomChange, onZoomStart])
 
   const resetZoom = () => {
     const svg = svgRef.current

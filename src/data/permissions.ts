@@ -16,55 +16,27 @@ import type { Claim, PermissionScope } from '../types'
  * This is the core privacy function.
  */
 export function scopeClaims(claims: Claim[], scope: PermissionScope): Claim[] {
-  switch (scope.mode) {
-    case 'omniscient':
-      return claims
-
-    case 'single': {
-      const perspectiveId = scope.perspectiveIds?.[0]
-      if (!perspectiveId) return []
-      return claims.filter((claim) => claim.perspectiveId === perspectiveId)
-    }
-
-    case 'multi': {
-      if (!scope.perspectiveIds || scope.perspectiveIds.length === 0) {
-        return []
-      }
-      const allowedIds = new Set(scope.perspectiveIds)
-      return claims.filter((claim) => allowedIds.has(claim.perspectiveId))
-    }
-
-    default:
-      // Exhaustiveness check - TypeScript will error if we add a new mode
-      const _exhaustive: never = scope.mode
-      return _exhaustive
+  // Empty array = omniscient mode (show all claims)
+  if (scope.length === 0) {
+    return claims
   }
+
+  // Filter to only claims from the specified perspectives
+  const allowedIds = new Set(scope)
+  return claims.filter((claim) => allowedIds.has(claim.perspectiveId))
 }
 
 /**
  * Check if a single claim is visible in the given scope.
  */
 export function canViewClaim(claim: Claim, scope: PermissionScope): boolean {
-  switch (scope.mode) {
-    case 'omniscient':
-      return true
-
-    case 'single': {
-      const perspectiveId = scope.perspectiveIds?.[0]
-      return perspectiveId ? claim.perspectiveId === perspectiveId : false
-    }
-
-    case 'multi': {
-      if (!scope.perspectiveIds || scope.perspectiveIds.length === 0) {
-        return false
-      }
-      return scope.perspectiveIds.includes(claim.perspectiveId)
-    }
-
-    default:
-      const _exhaustive: never = scope.mode
-      return _exhaustive
+  // Empty array = omniscient mode (show all claims)
+  if (scope.length === 0) {
+    return true
   }
+
+  // Check if claim is from one of the specified perspectives
+  return scope.includes(claim.perspectiveId)
 }
 
 /**

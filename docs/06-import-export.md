@@ -30,7 +30,7 @@ the `version` field is for future schema migrations. if you change the data mode
 
 serialize DataState (Maps → plain objects/arrays), wrap in the export envelope, trigger a download. use `URL.createObjectURL(new Blob([json]))` + a temporary `<a>` element with `download` attribute.
 
-filename: `ships-export-{timestamp}.json`
+filename: `polycute-export-{timestamp}.json`
 
 ### full database import
 

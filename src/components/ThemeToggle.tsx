@@ -11,7 +11,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="absolute top-4 right-4 px-2 py-1 font-mono text-xs transition-colors"
+      className="absolute top-4 right-4 px-2 py-1 font-mono text-xs"
       style={{
         backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
         color: theme === 'dark' ? '#ffffff' : '#000000',

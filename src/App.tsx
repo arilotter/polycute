@@ -1,8 +1,11 @@
 import { GraphView } from './graph/GraphView'
 import { Legend } from './components/Legend'
-import { ThemeToggle } from './components/ThemeToggle'
 import { TopBar } from './components/TopBar'
 import { Sidebar } from './components/Sidebar'
+import { ContextMenu } from './components/ContextMenu'
+import { AddRelationshipPanel } from './components/AddRelationshipPanel'
+import { PersonDetailPanel } from './components/PersonDetailPanel'
+import { ClaimDetailPanel } from './components/ClaimDetailPanel'
 import useStore from './store/useStore'
 
 export default function App() {
@@ -10,7 +13,7 @@ export default function App() {
 
   return (
     <div
-      className="relative w-full h-full transition-colors"
+      className="relative w-full h-full"
       style={{
         backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
       }}
@@ -29,7 +32,10 @@ export default function App() {
         <GraphView />
       </div>
       <Legend />
-      <ThemeToggle />
+      <ContextMenu />
+      <AddRelationshipPanel />
+      <PersonDetailPanel />
+      <ClaimDetailPanel />
     </div>
   )
 }

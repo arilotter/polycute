@@ -24,10 +24,7 @@ import { anonymousMapper } from '../utils/anonymous'
 
 type Store = AppState & StoreActions
 
-const DEFAULT_SCOPE: PermissionScope = {
-  mode: 'omniscient',
-  perspectiveIds: null,
-}
+const DEFAULT_SCOPE: PermissionScope = []
 
 const useStore = create<Store>()(
   subscribeWithSelector(
@@ -59,6 +56,7 @@ const useStore = create<Store>()(
       interactionMode: { kind: 'normal' },
       detailPanelState: null,
       interviewModeState: null,
+      debugMode: false,
 
       // History
       history: {
@@ -401,8 +399,8 @@ const useStore = create<Store>()(
           s.activeSynthesisViewId = id
 
           if (id) {
-            // Switch to omniscient for synthesis
-            s.scope = { mode: 'omniscient', perspectiveIds: null }
+            // Switch to omniscient for synthesis (empty array = everyone)
+            s.scope = []
           } else if (s.previousScope) {
             // Restore previous scope
             s.scope = s.previousScope
@@ -420,38 +418,15 @@ const useStore = create<Store>()(
 
       togglePerspective: (personId: string) => {
         set((s) => {
-          const current = s.scope
-
-          if (current.mode === 'omniscient') {
-            // Switch to single mode with this person
-            s.scope = { mode: 'single', perspectiveIds: [personId] }
-            return
-          }
-
-          const currentIds = current.perspectiveIds ?? []
+          const currentIds = s.scope
           const hasId = currentIds.includes(personId)
 
           if (hasId) {
             // Remove this person
-            const newIds = currentIds.filter((id) => id !== personId)
-            if (newIds.length === 0) {
-              // No perspectives selected → omniscient
-              s.scope = { mode: 'omniscient' }
-            } else if (newIds.length === 1) {
-              // One perspective → single mode
-              s.scope = { mode: 'single', perspectiveIds: newIds }
-            } else {
-              // Multiple perspectives → multi mode
-              s.scope = { mode: 'multi', perspectiveIds: newIds }
-            }
+            s.scope = currentIds.filter((id) => id !== personId)
           } else {
             // Add this person
-            const newIds = [...currentIds, personId]
-            if (newIds.length === 1) {
-              s.scope = { mode: 'single', perspectiveIds: newIds }
-            } else {
-              s.scope = { mode: 'multi', perspectiveIds: newIds }
-            }
+            s.scope = [...currentIds, personId]
           }
         })
       },
@@ -556,6 +531,18 @@ const useStore = create<Store>()(
       toggleTheme: () => {
         set((s) => {
           s.theme = s.theme === 'dark' ? 'light' : 'dark'
+        })
+      },
+
+      setDebugMode: (enabled) => {
+        set((s) => {
+          s.debugMode = enabled
+        })
+      },
+
+      toggleDebugMode: () => {
+        set((s) => {
+          s.debugMode = !s.debugMode
         })
       },
 

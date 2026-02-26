@@ -16,25 +16,25 @@ export function Sidebar() {
 
   // Memoize people array
   const peopleArray = useMemo(() => {
-    return Array.from(people.values()).sort((a, b) =>
-      a.names[0].localeCompare(b.names[0])
-    )
+    return Array.from(people.values()).sort((a, b) => {
+      const aName = a.names[0] ?? ''
+      const bName = b.names[0] ?? ''
+      return aName.localeCompare(bName)
+    })
   }, [people])
 
   // Get selected person IDs
   const selectedIds = useMemo(() => {
-    if (scope.mode === 'omniscient') {
-      return new Set<string>()
-    }
-    return new Set(scope.perspectiveIds ?? [])
+    return new Set(scope)
   }, [scope])
 
   const handleSelectAll = () => {
-    setScope({ mode: 'omniscient' })
+    const allIds = Array.from(people.values()).map(p => p.id)
+    setScope(allIds)
   }
 
   const handleDeselectAll = () => {
-    setScope({ mode: 'omniscient' })
+    setScope([])
   }
 
   return (

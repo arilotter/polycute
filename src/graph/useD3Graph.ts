@@ -26,10 +26,12 @@ interface UseD3GraphProps {
   visibleTypes: Set<string>
   isFrozen: boolean
   theme: 'light' | 'dark'
+  debugMode: boolean
   getDisplayName: (id: string) => string
   updateNodePosition: (id: string, x: number, y: number, vx: number, vy: number) => void
   onNodeClick?: (id: string, event: MouseEvent) => void
   onNodeRightClick?: (id: string, event: MouseEvent) => void
+  onEdgeClick?: (claimId: string, event: MouseEvent) => void
   onEdgeRightClick?: (claimId: string, event: MouseEvent) => void
 }
 
@@ -46,10 +48,12 @@ export function useD3Graph(
     visibleTypes,
     isFrozen,
     theme,
+    debugMode,
     getDisplayName,
     updateNodePosition,
     onNodeClick,
     onNodeRightClick,
+    onEdgeClick,
     onEdgeRightClick,
   } = props
 
@@ -61,6 +65,7 @@ export function useD3Graph(
     updateNodePosition,
     onNodeClick,
     onNodeRightClick,
+    onEdgeClick,
     onEdgeRightClick,
   })
 
@@ -70,6 +75,7 @@ export function useD3Graph(
       updateNodePosition,
       onNodeClick,
       onNodeRightClick,
+      onEdgeClick,
       onEdgeRightClick,
     }
   })
@@ -178,10 +184,17 @@ export function useD3Graph(
       }
     }
 
+    // Get the actual nodes from the simulation (with current positions)
+    const simulationNodes = simulationRef.current?.nodes() ?? nodes
+
     // Render nodes and edges
     createArrowheadMarkers(svg, relConfigs)
-    renderNodes(svg, nodes, genderConfigs, callbacksRef.current.getDisplayName, callbacksRef.current.onNodeClick, callbacksRef.current.onNodeRightClick, theme)
-    renderEdges(svg, links, relConfigs, visibleTypes, callbacksRef.current.onEdgeRightClick)
+    renderNodes(svg, simulationNodes, genderConfigs, callbacksRef.current.getDisplayName, callbacksRef.current.onNodeClick, callbacksRef.current.onNodeRightClick, theme)
+    renderEdges(svg, links, relConfigs, visibleTypes, callbacksRef.current.onEdgeClick, callbacksRef.current.onEdgeRightClick, debugMode)
+
+    // Immediately update positions after rendering to sync edges with nodes
+    updateNodePositions(svg)
+    updateEdgePositions(svg)
 
     // Add drag behavior to nodes
     const dragBehavior = d3Drag.drag<SVGGElement, SimulationNode>()
@@ -217,6 +230,7 @@ export function useD3Graph(
     visibleNodeIds.size,
     isFrozen,
     theme,
+    debugMode,
   ])
 
   // Cleanup on unmount

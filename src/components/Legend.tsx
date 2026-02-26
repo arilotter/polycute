@@ -26,7 +26,7 @@ export function Legend() {
     return (
       <button
         onClick={() => setLegendVisible(true)}
-        className="absolute bottom-4 right-4 px-2 py-1 font-mono text-xs transition-colors"
+        className="absolute bottom-4 right-4 px-2 py-1 font-mono text-xs"
         style={{
           backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
           color: theme === 'dark' ? '#ffffff' : '#000000',
@@ -57,7 +57,7 @@ export function Legend() {
 
   return (
     <div
-      className="absolute bottom-4 right-4 p-3 max-w-xs transition-colors font-mono"
+      className="absolute bottom-4 right-4 p-3 max-w-xs font-mono"
       style={{
         backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
         border: `1px solid ${theme === 'dark' ? '#ffffff' : '#000000'}`,

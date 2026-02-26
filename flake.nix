@@ -1,5 +1,5 @@
 {
-  description = "ships - relationship network mapper";
+  description = "polycute - relationship network mapper";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -19,7 +19,7 @@
           ];
 
           shellHook = ''
-            echo "ships dev environment"
+            echo "polycute dev environment"
             echo "node $(node --version)"
             echo "pnpm $(pnpm --version)"
           '';

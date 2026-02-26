@@ -50,12 +50,8 @@ export interface GenderTypeConfig {
 
 // Permission/scope types
 
-export type PermissionMode = 'single' | 'multi' | 'omniscient'
-
-export interface PermissionScope {
-  mode: PermissionMode
-  perspectiveIds: string[] | null // null for omniscient
-}
+// Perspective IDs to filter by. Empty array = show everyone (omniscient view)
+export type PermissionScope = string[]
 
 // Synthesis types
 
@@ -122,6 +118,7 @@ export interface ViewState {
     mode: 'or' | 'and'
   }
   searchQuery: string
+  theme: 'light' | 'dark'
 }
 
 export interface UIState {
@@ -131,6 +128,7 @@ export interface UIState {
   interactionMode: InteractionMode
   detailPanelState: DetailPanelState | null
   interviewModeState: InterviewModeState | null
+  debugMode: boolean
 }
 
 export type InteractionMode =
@@ -236,6 +234,8 @@ export interface StoreActions {
   setLegendVisible: (visible: boolean) => void
   setTheme: (theme: 'light' | 'dark') => void
   toggleTheme: () => void
+  setDebugMode: (enabled: boolean) => void
+  toggleDebugMode: () => void
 
   // Layout
   wipeLayout: () => void

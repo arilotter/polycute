@@ -86,6 +86,7 @@ export function initPersistence(): void {
       temporalFilter: state.temporalFilter,
       tagFilter: state.tagFilter,
       searchQuery: state.searchQuery,
+      theme: state.theme,
     }),
     (viewState) => {
       if (viewSaveTimeout) clearTimeout(viewSaveTimeout)

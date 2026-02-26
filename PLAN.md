@@ -1,4 +1,4 @@
-# ships - implementation plan
+# polycute - implementation plan
 
 ## overview
 
@@ -422,6 +422,7 @@ lives in a `useD3Graph` hook. simulation persists in a ref across renders.
 6. graph reheats gently
 
 **mutual relationship toggle:**
+
 - when creating a claim, optional "this is mutual" checkbox
 - if checked: creates TWO claims — A→B and B→A, same type, same perspective, same metadata
 - purely syntactic sugar. the data model doesn't have a "mutual" flag — it's just two claims
@@ -577,14 +578,14 @@ without this, entering 50 relationships from one interview means: right-click �
 
 - exports everything: people, claims, type configs, synthesis views, layout positions, undo history
 - format: single JSON blob
-- filename: `ships-export-{timestamp}.json`
+- filename: `polycute-export-{timestamp}.json`
 - import: validates structure, confirmation dialog ("this replaces everything"), loads into store
 
 ### per-perspective export/import
 
 - **export**: select a person → export all claims where perspectiveId === that person, plus all people referenced in those claims
 - format: JSON with `{ perspectiveId, perspectiveName, people[], claims[] }`
-- filename: `ships-perspective-{name}-{timestamp}.json`
+- filename: `polycute-perspective-{name}-{timestamp}.json`
 - **import**: upload perspective JSON → option to merge (add new claims, skip duplicates) or replace (delete existing claims for that perspective, import fresh)
 - **first import from a source**: matching screen shows each imported person, fuzzy-matches against existing people's `names` arrays. user confirms match or creates new. on match: imported UUID added to `uuidAliases`, imported name added to `names` if not already present. all claims remapped to canonical UUID.
 - **subsequent imports from same source**: imported UUIDs checked against `uuidAliases` first. if found, automatic match — no user intervention needed. only truly new people trigger the matching screen.
