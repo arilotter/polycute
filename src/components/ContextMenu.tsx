@@ -5,7 +5,7 @@
 
 import { useEffect, useRef } from 'react'
 import useStore from '../store/useStore'
-import { Button, Panel } from './primitives'
+import { button, Panel } from './primitives'
 
 export function ContextMenu() {
   const contextMenu = useStore((s) => s.contextMenu)
@@ -79,15 +79,15 @@ export function ContextMenu() {
         }}
       >
         <div className="py-1">
-          <Button
+          <button
             className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               setDetailPanel({ kind: 'person', id: personId })
             })}
           >
             view details
-          </Button>
-          <Button
+          </button>
+          <button
             className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               // Enter adding-relationship mode with empty type (panel will show type selector)
@@ -95,8 +95,8 @@ export function ContextMenu() {
             })}
           >
             add relationship
-          </Button>
-          <Button
+          </button>
+          <button
             className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               const newName = prompt(`rename ${displayName}:`, displayName)
@@ -112,9 +112,9 @@ export function ContextMenu() {
             })}
           >
             rename
-          </Button>
+          </button>
           <div className="divider my-1" />
-          <Button
+          <button
             className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               const confirmed = confirm(`delete ${displayName}? this will also delete all associated claims.`)
@@ -124,7 +124,7 @@ export function ContextMenu() {
             })}
           >
             delete
-          </Button>
+          </button>
         </div>
       </Panel>
     )
@@ -144,15 +144,15 @@ export function ContextMenu() {
         }}
       >
         <div className="py-1">
-          <Button
+          <button
             className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               setDetailPanel({ kind: 'claim', id: claimId })
             })}
           >
             view details
-          </Button>
-          <Button
+          </button>
+          <button
             className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               const newType = prompt('change type to:')
@@ -163,16 +163,16 @@ export function ContextMenu() {
             })}
           >
             change type
-          </Button>
+          </button>
           <div className="divider my-1" />
-          <Button
+          <button
             className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               deleteClaim(claimId)
             })}
           >
             delete
-          </Button>
+          </button>
         </div>
       </Panel>
     )
@@ -189,7 +189,7 @@ export function ContextMenu() {
       }}
     >
       <div className="py-1">
-        <Button
+        <button
           className="w-full text-left px-3 py-1"
           onClick={() => handleAction(() => {
             const name = prompt('person name:')
@@ -201,15 +201,15 @@ export function ContextMenu() {
           })}
         >
           add person
-        </Button>
-        <Button
+        </button>
+        <button
           className="w-full text-left px-3 py-1"
           onClick={() => handleAction(() => {
             setScope([])
           })}
         >
           reset view
-        </Button>
+        </button>
       </div>
     </Panel>
   )

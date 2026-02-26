@@ -6,6 +6,7 @@
 import { useMemo } from 'react'
 import useStore from '../store/useStore'
 import { Button, Panel } from './primitives'
+import { Checkbox } from './primitives/Checkbox'
 
 export function Sidebar() {
   const scope = useStore((s) => s.scope)
@@ -69,11 +70,9 @@ export function Sidebar() {
               key={person.id}
               className="label flex items-center gap-2 px-1 py-1 cursor-pointer hover:opacity-70"
             >
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={isSelected}
                 onChange={() => togglePerspective(person.id)}
-                className="checkbox"
               />
               <span className="flex-1 truncate">{displayName}</span>
             </label>

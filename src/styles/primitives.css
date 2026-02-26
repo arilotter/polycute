@@ -109,12 +109,6 @@
   color: var(--fgSubtle);
 }
 
-/* Checkbox */
-.checkbox {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
 /* Label */
 .label {
   color: var(--fg);
@@ -125,4 +119,43 @@
 /* Divider */
 .divider {
   border-top: 1px solid var(--border);
+}
+
+.checkbox-container {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.checkbox-visual {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.checkbox-square {
+  width: 100%;
+  height: 100%;
+  background-color: var(--fg);
+  opacity: 0;
+}
+
+.checkbox-input:checked + .checkbox-visual .checkbox-square {
+  opacity: 1;
+}
+
+.checkbox-input:focus-visible + .checkbox-visual {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
 }

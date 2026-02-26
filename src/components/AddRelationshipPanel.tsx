@@ -9,6 +9,7 @@ import useStore from '../store/useStore'
 import { AutocompleteInput } from './AutocompleteInput'
 import type { AutocompleteOption } from './AutocompleteInput'
 import { Button, Input, Panel } from './primitives'
+import { Checkbox } from './primitives/Checkbox'
 
 export function AddRelationshipPanel() {
   const interactionMode = useStore((s) => s.interactionMode)
@@ -98,11 +99,9 @@ export function AddRelationshipPanel() {
 
             <div className="mb-3">
               <label className="label flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={tempMutual}
                   onChange={handleMutualToggle}
-                  className="checkbox"
                 />
                 <span>mutual (creates both A→B and B→A)</span>
               </label>
@@ -120,11 +119,9 @@ export function AddRelationshipPanel() {
 
             <div className="mb-3">
               <label className="label flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={tempMutual}
                   onChange={handleMutualToggle}
-                  className="checkbox"
                 />
                 <span>mutual</span>
               </label>

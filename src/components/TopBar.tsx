@@ -6,6 +6,7 @@
 import { useMemo, useState } from 'react'
 import useStore from '../store/useStore'
 import { Button, Select, Panel } from './primitives'
+import { Checkbox } from './primitives/Checkbox'
 
 export function TopBar() {
   const scope = useStore((s) => s.scope)
@@ -214,8 +215,7 @@ export function TopBar() {
               <div style={{ marginBottom: '1rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
                 <div style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>debug mode</div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={debugMode}
                     onChange={toggleDebugMode}
                     className="checkbox"

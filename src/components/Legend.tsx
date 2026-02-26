@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import useStore from '../store/useStore'
 import { scopeClaims } from '../data/permissions'
 import { Button, Panel } from './primitives'
+import { Checkbox } from './primitives/Checkbox'
 
 export function Legend() {
   const relConfigs = useStore((s) => s.relationshipTypeConfigs)
@@ -75,11 +76,9 @@ export function Legend() {
               key={type}
               className="label flex items-center gap-2 cursor-pointer px-1 py-0.5"
             >
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={isVisible}
                 onChange={() => toggleType(type)}
-                className="checkbox"
               />
               <svg width="20" height="2" className="flex-shrink-0">
                 <line
