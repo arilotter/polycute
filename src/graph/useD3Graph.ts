@@ -1,0 +1,214 @@
+/**
+ * D3 force simulation hook
+ * Manages the force-directed graph layout
+ */
+
+import { useEffect, useRef, RefObject } from 'react'
+import * as d3 from 'd3-selection'
+import * as d3Force from 'd3-force'
+import * as d3Drag from 'd3-drag'
+import type { Person, Claim, SimulationNode, SimulationLink, RelationshipTypeConfig, GenderTypeConfig } from '../types'
+import {
+  renderNodes,
+  renderEdges,
+  updateNodePositions,
+  updateEdgePositions,
+  createArrowheadMarkers,
+} from './rendering'
+import { initializeNodePositions, saveLayoutPositions } from './layout'
+
+interface UseD3GraphProps {
+  people: Map<string, Person>
+  claims: Claim[]
+  relConfigs: Map<string, RelationshipTypeConfig>
+  genderConfigs: Map<string, GenderTypeConfig>
+  visibleNodeIds: Set<string>
+  visibleTypes: Set<string>
+  isFrozen: boolean
+  getDisplayName: (id: string) => string
+  updateNodePosition: (id: string, x: number, y: number, vx: number, vy: number) => void
+  onNodeClick?: (id: string, event: MouseEvent) => void
+  onNodeRightClick?: (id: string, event: MouseEvent) => void
+  onEdgeRightClick?: (claimId: string, event: MouseEvent) => void
+}
+
+export function useD3Graph(
+  svgRef: RefObject<SVGSVGElement>,
+  props: UseD3GraphProps
+): void {
+  const {
+    people,
+    claims,
+    relConfigs,
+    genderConfigs,
+    visibleNodeIds,
+    visibleTypes,
+    isFrozen,
+    getDisplayName,
+    updateNodePosition,
+    onNodeClick,
+    onNodeRightClick,
+    onEdgeRightClick,
+  } = props
+
+  const simulationRef = useRef<d3Force.Simulation<SimulationNode, SimulationLink> | null>(null)
+
+  useEffect(() => {
+    const svg = svgRef.current
+    if (!svg) return
+
+    const width = svg.clientWidth
+    const height = svg.clientHeight
+
+    // Prepare data: filter people to only visible nodes
+    const visiblePeople = Array.from(people.values()).filter((p) =>
+      visibleNodeIds.has(p.id)
+    )
+
+    const nodes: SimulationNode[] = visiblePeople.map((p) => ({ ...p }))
+    const links: SimulationLink[] = claims.map((c) => ({
+      source: c.sourceId,
+      target: c.targetId,
+      claim: c,
+    }))
+
+    // Create or update simulation
+    if (!simulationRef.current) {
+      // First time: create simulation
+      const simulation = d3Force.forceSimulation<SimulationNode, SimulationLink>(nodes)
+        .force('link', d3Force.forceLink<SimulationNode, SimulationLink>(links)
+          .id((d) => d.id)
+          .distance(120))
+        .force('charge', d3Force.forceManyBody<SimulationNode>().strength(-300))
+        .force('center', d3Force.forceCenter(width / 2, height / 2).strength(0.05))
+        .force('collide', d3Force.forceCollide<SimulationNode>().radius(30))
+        .on('tick', () => {
+          updateNodePositions(svg)
+          updateEdgePositions(svg)
+
+          // Save positions when simulation settles
+          saveLayoutPositions(nodes, updateNodePosition, simulation.alpha())
+        })
+
+      // Initialize positions (from saved or random)
+      initializeNodePositions(nodes, width, height)
+
+      // Lower alpha for initial layout if we have saved positions
+      const hasSavedPositions = visiblePeople.some((p) => p.x !== null)
+      simulation.alpha(hasSavedPositions ? 0.3 : 1)
+
+      simulationRef.current = simulation
+    } else {
+      // Update existing simulation
+      const simulation = simulationRef.current
+
+      // Diff nodes: keep existing, add new, remove deleted
+      const currentNodes = simulation.nodes()
+      const currentNodeIds = new Set(currentNodes.map((n) => n.id))
+      const newNodeIds = new Set(nodes.map((n) => n.id))
+
+      // Remove deleted nodes
+      const nodesToKeep = currentNodes.filter((n) => newNodeIds.has(n.id))
+
+      // Add new nodes
+      for (const node of nodes) {
+        if (!currentNodeIds.has(node.id)) {
+          // Initialize new node position near center or connected nodes
+          node.x = width / 2 + (Math.random() - 0.5) * 50
+          node.y = height / 2 + (Math.random() - 0.5) * 50
+          nodesToKeep.push(node)
+        } else {
+          // Update existing node data (but keep position)
+          const existing = currentNodes.find((n) => n.id === node.id)
+          if (existing) {
+            // Update properties but keep x, y, vx, vy
+            Object.assign(existing, node, {
+              x: existing.x,
+              y: existing.y,
+              vx: existing.vx,
+              vy: existing.vy,
+              fx: existing.fx,
+              fy: existing.fy,
+            })
+          }
+        }
+      }
+
+      simulation.nodes(nodesToKeep)
+
+      // Update links
+      const linkForce = simulation.force<d3Force.ForceLink<SimulationNode, SimulationLink>>('link')
+      if (linkForce) {
+        linkForce.links(links)
+      }
+
+      // Reheat gently (don't restart from scratch)
+      simulation.alpha(0.3).restart()
+    }
+
+    // Handle freeze/unfreeze
+    if (simulationRef.current) {
+      if (isFrozen) {
+        simulationRef.current.stop()
+      } else {
+        if (simulationRef.current.alpha() < 0.01) {
+          simulationRef.current.alpha(0.3).restart()
+        }
+      }
+    }
+
+    // Render nodes and edges
+    createArrowheadMarkers(svg, relConfigs)
+    renderNodes(svg, nodes, genderConfigs, getDisplayName, onNodeClick, onNodeRightClick)
+    renderEdges(svg, links, relConfigs, visibleTypes, onEdgeRightClick)
+
+    // Add drag behavior to nodes
+    const dragBehavior = d3Drag.drag<SVGGElement, SimulationNode>()
+      .on('start', function (event) {
+        if (!event.active && simulationRef.current) {
+          simulationRef.current.alphaTarget(0.3).restart()
+        }
+        event.subject.fx = event.subject.x
+        event.subject.fy = event.subject.y
+      })
+      .on('drag', function (event) {
+        event.subject.fx = event.x
+        event.subject.fy = event.y
+      })
+      .on('end', function (event) {
+        if (!event.active && simulationRef.current) {
+          simulationRef.current.alphaTarget(0)
+        }
+        event.subject.fx = null
+        event.subject.fy = null
+      })
+
+    d3.select(svg)
+      .selectAll<SVGGElement, SimulationNode>('g.node')
+      .call(dragBehavior)
+
+  }, [
+    svgRef,
+    people,
+    claims,
+    relConfigs,
+    genderConfigs,
+    visibleNodeIds,
+    visibleTypes,
+    isFrozen,
+    getDisplayName,
+    updateNodePosition,
+    onNodeClick,
+    onNodeRightClick,
+    onEdgeRightClick,
+  ])
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (simulationRef.current) {
+        simulationRef.current.stop()
+      }
+    }
+  }, [])
+}

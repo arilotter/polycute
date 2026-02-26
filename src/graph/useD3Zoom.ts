@@ -1,0 +1,59 @@
+/**
+ * D3 zoom and pan behavior hook
+ */
+
+import { useEffect, RefObject } from 'react'
+import * as d3 from 'd3-selection'
+import * as d3Zoom from 'd3-zoom'
+
+export function useD3Zoom(
+  svgRef: RefObject<SVGSVGElement>,
+  onZoomChange?: (transform: d3Zoom.ZoomTransform) => void
+): {
+  resetZoom: () => void
+  setZoom: (transform: d3Zoom.ZoomTransform) => void
+} {
+  useEffect(() => {
+    const svg = svgRef.current
+    if (!svg) return
+
+    const svgSelection = d3.select(svg)
+    const zoomContainer = svgSelection.select<SVGGElement>('g.zoom-container')
+
+    if (zoomContainer.empty()) return
+
+    const zoom = d3Zoom.zoom<SVGSVGElement, unknown>()
+      .scaleExtent([0.1, 4])
+      .on('zoom', (event: d3Zoom.D3ZoomEvent<SVGSVGElement, unknown>) => {
+        zoomContainer.attr('transform', event.transform.toString())
+        onZoomChange?.(event.transform)
+      })
+
+    svgSelection.call(zoom)
+
+    // Cleanup
+    return () => {
+      svgSelection.on('.zoom', null)
+    }
+  }, [svgRef, onZoomChange])
+
+  const resetZoom = () => {
+    const svg = svgRef.current
+    if (!svg) return
+
+    const svgSelection = d3.select(svg)
+    const zoom = d3Zoom.zoom<SVGSVGElement, unknown>()
+    svgSelection.call(zoom.transform, d3Zoom.zoomIdentity)
+  }
+
+  const setZoom = (transform: d3Zoom.ZoomTransform) => {
+    const svg = svgRef.current
+    if (!svg) return
+
+    const svgSelection = d3.select(svg)
+    const zoom = d3Zoom.zoom<SVGSVGElement, unknown>()
+    svgSelection.call(zoom.transform, transform)
+  }
+
+  return { resetZoom, setZoom }
+}

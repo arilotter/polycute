@@ -1,7 +1,11 @@
+import { GraphView } from './graph/GraphView'
+import { Legend } from './components/Legend'
+
 export default function App() {
   return (
-    <div className="flex items-center justify-center w-full h-full">
-      <h1 className="text-4xl font-bold">ships</h1>
+    <div className="relative w-full h-full">
+      <GraphView />
+      <Legend />
     </div>
   )
 }
