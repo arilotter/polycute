@@ -50,6 +50,7 @@ const useStore = create<Store>()(
       temporalFilter: 'all',
       tagFilter: { tags: [], mode: 'or' },
       searchQuery: '',
+      theme: 'dark',
 
       // UIState
       selectedNodeId: null,
@@ -505,6 +506,18 @@ const useStore = create<Store>()(
       setLegendVisible: (visible) => {
         set((s) => {
           s.legendVisible = visible
+        })
+      },
+
+      setTheme: (theme) => {
+        set((s) => {
+          s.theme = theme
+        })
+      },
+
+      toggleTheme: () => {
+        set((s) => {
+          s.theme = s.theme === 'dark' ? 'light' : 'dark'
         })
       },
 

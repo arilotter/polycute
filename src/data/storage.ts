@@ -64,6 +64,7 @@ interface SerializableViewState {
   temporalFilter: 'all' | 'current' | 'ended'
   tagFilter: { tags: string[]; mode: 'or' | 'and' }
   searchQuery: string
+  theme: 'light' | 'dark'
 }
 
 // Save functions
@@ -97,6 +98,7 @@ export function saveViewState(state: ViewState): void {
       temporalFilter: state.temporalFilter,
       tagFilter: state.tagFilter,
       searchQuery: state.searchQuery,
+      theme: state.theme,
     }
 
     localStorage.setItem(VIEW_STATE_KEY, JSON.stringify(serializable))
@@ -149,6 +151,7 @@ export function loadViewState(): Partial<ViewState> | null {
       temporalFilter: serializable.temporalFilter,
       tagFilter: serializable.tagFilter,
       searchQuery: serializable.searchQuery,
+      theme: serializable.theme ?? 'dark',
     }
   } catch (error) {
     console.error('Failed to load view state from localStorage:', error)

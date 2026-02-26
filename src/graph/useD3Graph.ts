@@ -25,6 +25,7 @@ interface UseD3GraphProps {
   visibleNodeIds: Set<string>
   visibleTypes: Set<string>
   isFrozen: boolean
+  theme: 'light' | 'dark'
   getDisplayName: (id: string) => string
   updateNodePosition: (id: string, x: number, y: number, vx: number, vy: number) => void
   onNodeClick?: (id: string, event: MouseEvent) => void
@@ -44,6 +45,7 @@ export function useD3Graph(
     visibleNodeIds,
     visibleTypes,
     isFrozen,
+    theme,
     getDisplayName,
     updateNodePosition,
     onNodeClick,
@@ -178,7 +180,7 @@ export function useD3Graph(
 
     // Render nodes and edges
     createArrowheadMarkers(svg, relConfigs)
-    renderNodes(svg, nodes, genderConfigs, callbacksRef.current.getDisplayName, callbacksRef.current.onNodeClick, callbacksRef.current.onNodeRightClick)
+    renderNodes(svg, nodes, genderConfigs, callbacksRef.current.getDisplayName, callbacksRef.current.onNodeClick, callbacksRef.current.onNodeRightClick, theme)
     renderEdges(svg, links, relConfigs, visibleTypes, callbacksRef.current.onEdgeRightClick)
 
     // Add drag behavior to nodes
@@ -214,6 +216,7 @@ export function useD3Graph(
     genderConfigs.size,
     visibleNodeIds.size,
     isFrozen,
+    theme,
   ])
 
   // Cleanup on unmount

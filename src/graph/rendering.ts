@@ -18,7 +18,8 @@ export function renderNodes(
   genderConfigs: Map<string, GenderTypeConfig>,
   getDisplayName: (id: string) => string,
   onNodeClick?: (id: string, event: MouseEvent) => void,
-  onNodeRightClick?: (id: string, event: MouseEvent) => void
+  onNodeRightClick?: (id: string, event: MouseEvent) => void,
+  theme: 'light' | 'dark' = 'dark'
 ): void {
   const nodeGroup = d3.select(svg).select<SVGGElement>('g.nodes')
 
@@ -42,7 +43,6 @@ export function renderNodes(
   nodeEnter
     .append('path')
     .attr('class', 'node-shape')
-    .attr('stroke', '#fff')
     .attr('stroke-width', 2)
 
   // Add label
@@ -51,7 +51,6 @@ export function renderNodes(
     .attr('class', 'node-label')
     .attr('text-anchor', 'middle')
     .attr('dy', NODE_SIZE + 15)
-    .attr('fill', '#e0e0e0')
     .attr('font-size', '12px')
     .attr('font-family', 'system-ui, -apple-system, sans-serif')
     .style('pointer-events', 'none')
@@ -71,10 +70,12 @@ export function renderNodes(
       const config = genderConfigs.get(d.genderType)
       return config?.color ?? '#888888'
     })
+    .attr('stroke', theme === 'dark' ? '#fff' : '#1f2937')
 
   // Update label text
   nodeMerge.select('text.node-label')
     .text((d) => getDisplayName(d.id))
+    .attr('fill', theme === 'dark' ? '#e5e7eb' : '#1f2937')
 
   // Add click handlers
   if (onNodeClick) {

@@ -233,6 +233,8 @@ export interface StoreActions {
   setAnonymousMode: (enabled: boolean) => void
   setSimulationFrozen: (frozen: boolean) => void
   setLegendVisible: (visible: boolean) => void
+  setTheme: (theme: 'light' | 'dark') => void
+  toggleTheme: () => void
 
   // Layout
   wipeLayout: () => void

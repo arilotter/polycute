@@ -13,6 +13,7 @@ export function Legend() {
   const scope = useStore((s) => s.scope)
   const visibleTypes = useStore((s) => s.visibleRelationshipTypes)
   const legendVisible = useStore((s) => s.legendVisible)
+  const theme = useStore((s) => s.theme)
   const toggleType = useStore((s) => s.toggleRelationshipTypeVisibility)
   const setLegendVisible = useStore((s) => s.setLegendVisible)
 
@@ -25,7 +26,11 @@ export function Legend() {
     return (
       <button
         onClick={() => setLegendVisible(true)}
-        className="absolute bottom-4 right-4 px-3 py-2 bg-gray-800 text-gray-300 rounded hover:bg-gray-700 text-sm"
+        className="absolute bottom-4 right-4 px-3 py-2 rounded text-sm transition-colors"
+        style={{
+          backgroundColor: theme === 'dark' ? '#374151' : '#e5e7eb',
+          color: theme === 'dark' ? '#d1d5db' : '#374151',
+        }}
       >
         Show Legend
       </button>
@@ -50,12 +55,24 @@ export function Legend() {
   }
 
   return (
-    <div className="absolute bottom-4 right-4 bg-gray-800 rounded-lg shadow-xl p-4 max-w-xs">
+    <div
+      className="absolute bottom-4 right-4 rounded-lg shadow-xl p-4 max-w-xs transition-colors"
+      style={{
+        backgroundColor: theme === 'dark' ? '#1f2937' : '#ffffff',
+        border: theme === 'dark' ? 'none' : '1px solid #e5e7eb',
+      }}
+    >
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-gray-200">Legend</h3>
+        <h3
+          className="text-sm font-semibold"
+          style={{ color: theme === 'dark' ? '#e5e7eb' : '#1f2937' }}
+        >
+          Legend
+        </h3>
         <button
           onClick={() => setLegendVisible(false)}
-          className="text-gray-400 hover:text-gray-200 text-xs"
+          className="text-xs"
+          style={{ color: theme === 'dark' ? '#9ca3af' : '#6b7280' }}
         >
           Hide
         </button>
@@ -70,7 +87,14 @@ export function Legend() {
           return (
             <label
               key={type}
-              className="flex items-center gap-3 cursor-pointer hover:bg-gray-700 px-2 py-1 rounded"
+              className="flex items-center gap-3 cursor-pointer px-2 py-1 rounded transition-colors"
+              style={{
+                backgroundColor: isVisible
+                  ? theme === 'dark'
+                    ? '#374151'
+                    : '#f3f4f6'
+                  : 'transparent',
+              }}
             >
               <input
                 type="checkbox"
@@ -89,7 +113,12 @@ export function Legend() {
                   strokeDasharray={dashArray}
                 />
               </svg>
-              <span className="text-sm text-gray-300 flex-1">{type}</span>
+              <span
+                className="text-sm flex-1"
+                style={{ color: theme === 'dark' ? '#d1d5db' : '#374151' }}
+              >
+                {type}
+              </span>
             </label>
           )
         })}

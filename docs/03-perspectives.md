@@ -1,6 +1,6 @@
 # phase 3: perspective system
 
-goal: switch between people's perspectives, see only what they reported, combine multiple perspectives. by the end, clicking a person shows only their view of the world, and the graph updates smoothly without resetting.
+goal: switch between people's perspectives, see only what they reported, combine multiple perspectives. by the end, you can choose a person to show only their view of the world, and the graph updates smoothly without resetting.
 
 ---
 
