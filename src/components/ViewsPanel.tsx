@@ -3,12 +3,13 @@
  * Unified panel for perspectives + synthesis views
  */
 
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import useStore from '../store/useStore'
 import { Button, Panel, Dropdown } from './primitives'
 import type { DropdownOption } from './primitives'
 import { Checkbox } from './primitives/Checkbox'
 import { SynthesisView } from '../types'
+import { SQLEditorPanel } from './SQLEditorPanel'
 
 export function ViewsPanel() {
   const people = useStore((s) => s.people)
@@ -20,6 +21,9 @@ export function ViewsPanel() {
   const synthesisViews = useStore((s) => s.synthesisViews)
   const activeSynthesisViewId = useStore((s) => s.activeSynthesisViewId)
   const setActiveSynthesisView = useStore((s) => s.setActiveSynthesisView)
+
+  const [showSQLEditor, setShowSQLEditor] = useState(false)
+  const [editingViewId, setEditingViewId] = useState<string | null>(null)
 
   const peopleArray = useMemo(() => {
     return Array.from(people.values()).sort((a, b) => {
@@ -86,14 +90,14 @@ export function ViewsPanel() {
       <div>
         <Button
           onClick={() => {
-            // TODO: Open SQL editor modal
-            console.log('Open SQL editor - not implemented yet')
+            setEditingViewId(null)
+            setShowSQLEditor(true)
           }}
-          className="w-full opacity-40 cursor-not-allowed"
-          disabled
+          className="w-full"
         >
-          + custom view (coming soon)
-        </Button></div>
+          + create custom view
+        </Button>
+      </div>
       <div className="divider flex items-center justify-between">
         <div className='font-bold'>perspectives</div>
         <div className='flex gap-2'>
@@ -122,6 +126,15 @@ export function ViewsPanel() {
         })}
       </div>
 
+      {showSQLEditor && (
+        <SQLEditorPanel
+          editingViewId={editingViewId}
+          onClose={() => {
+            setShowSQLEditor(false)
+            setEditingViewId(null)
+          }}
+        />
+      )}
     </Panel>
   )
 }

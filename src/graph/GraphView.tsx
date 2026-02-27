@@ -76,12 +76,21 @@ export function GraphView() {
 
   const visibleNodeIds = useMemo(() => {
     const ids = new Set<string>()
+
+    // Include all nodes from claims
     for (const claim of scopedClaims) {
       ids.add(claim.sourceId)
       ids.add(claim.targetId)
     }
+
+    // Also include all people in scope, even if they have no relationships
+    // This ensures isolated nodes are visible
+    for (const personId of scope) {
+      ids.add(personId)
+    }
+
     return ids
-  }, [scopedClaims])
+  }, [scopedClaims, scope])
 
   // Stable handlers
   const handleNodeClick = useCallback((id: string) => {

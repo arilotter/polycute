@@ -44,7 +44,6 @@ export function TopBar() {
     const confirmation = prompt('Type "im sure" to wipe all localStorage data:')
     if (confirmation === 'im sure') {
       localStorage.clear()
-      alert('localStorage wiped! Reloading page...')
       window.location.reload()
     } else if (confirmation !== null) {
       alert('Confirmation text did not match. localStorage was not wiped.')
@@ -53,8 +52,6 @@ export function TopBar() {
 
   const handleGenerateDummyData = () => {
     generateSampleData()
-    alert('Sample data generated! Check console for details.')
-    setSettingsOpen(false)
   }
 
   return (
@@ -82,8 +79,8 @@ export function TopBar() {
           <Dropdown
             value={editPerspectiveId ?? ''}
             onChange={(value) => {
-                setEditPerspective(value)
-                setScope([value])
+              setEditPerspective(value)
+              setScope([value])
             }}
             options={
               peopleArray.map(p => ({
@@ -137,17 +134,27 @@ export function TopBar() {
               width: '24rem',
             }}
           >
-            <div style={{ padding: '1rem' }}>
-              {/* Header */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-                <div style={{ fontWeight: 'bold', fontSize: '1rem' }}>settings</div>
-                <Button onClick={() => setSettingsOpen(false)}>close</Button>
+            <div className='p-[1ch] flex flex-col gap-2'>
+              <div className='flex items-center justify-end'>
+                <Button onClick={() => setSettingsOpen(false)}>x</Button>
               </div>
 
-              {/* Debug mode toggle */}
-              <div style={{ marginBottom: '1rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
-                <div style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>debug mode</div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                <div className='font-bold'>manage data</div>
+                <Button
+                  variant="danger"
+                  onClick={handleWipeLocalStorage}
+                >
+                  wipe localStorage
+                </Button>
+                <div>
+                  warning: this will delete all data and reload the page
+                </div>
+
+
+              <div className='divider' />
+              <div>
+                <div className='font-bold'>devtools</div>
+                <label className='flex align-center gap-[1ch] cursor-pointer'>
                   <Checkbox
                     checked={debugMode}
                     onChange={toggleDebugMode}
@@ -156,29 +163,12 @@ export function TopBar() {
                   <span>show edge hitboxes</span>
                 </label>
               </div>
-
-              {/* Data management */}
-              <div style={{ marginBottom: '1rem' }}>
-                <div style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>data management</div>
-
-                <Button
-                  onClick={handleGenerateDummyData}
-                  style={{ width: '100%', padding: '0.5rem', marginBottom: '0.5rem' }}
-                >
-                  generate dummy data
-                </Button>
-
-                <Button
-                  variant="danger"
-                  onClick={handleWipeLocalStorage}
-                  style={{ width: '100%', padding: '0.5rem' }}
-                >
-                  wipe localStorage
-                </Button>
-                <div style={{ fontSize: '0.75rem', opacity: 0.7, marginTop: '0.25rem' }}>
-                  warning: this will delete all data and reload the page
-                </div>
-              </div>
+              {/* only show data gen if we have no data */}
+              {peopleArray.length === 0 && <Button
+                onClick={handleGenerateDummyData}
+              >
+                generate dummy data
+              </Button>}
             </div>
           </Panel>
         </div>

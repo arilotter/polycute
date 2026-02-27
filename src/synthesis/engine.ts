@@ -135,6 +135,14 @@ export function mapQueryResultToGraphData(
     return { error: result.error }
   }
 
+  // If no rows, return empty result (this is valid - no relationships match)
+  if (result.rows.length === 0) {
+    return {
+      edges: [],
+      nodeIds: new Set(),
+    }
+  }
+
   // Validate required columns
   if (!result.columns.includes('sourceId') || !result.columns.includes('targetId')) {
     return {

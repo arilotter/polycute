@@ -1,16 +1,20 @@
 /**
  * Sample data generator for testing synthesis views
- *
- * Covers all synthesis view test cases:
- * - Omniscient: All claims from all perspectives
- * - Corroborated: Multiple people reporting same relationships
- * - Self-Reported: People reporting their own relationships
- * - Third-Party: Outside observers reporting relationships
- * - Consensus: Multiple types reported for same relationship
- * - Mutually Confirmed: Both people self-report same type
+ * Generates a diverse network with automated relationship creation
  */
 
 import useStore from '../store/useStore'
+
+// Helper to pick random item from array
+function pick<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)]!
+}
+
+// Helper to pick N random unique items from array
+function pickN<T>(arr: T[], n: number): T[] {
+  const shuffled = [...arr].sort(() => Math.random() - 0.5)
+  return shuffled.slice(0, n)
+}
 
 export function generateSampleData(): void {
   const store = useStore.getState()
@@ -20,105 +24,131 @@ export function generateSampleData(): void {
     store.deletePerson(id)
   }
 
-  // Create people
-  const alice = store.addPerson(['Alice'], 'woman')
-  const bob = store.addPerson(['Bob'], 'man')
-  const charlie = store.addPerson(['Charlie'], 'nonbinary')
-  const diana = store.addPerson(['Diana'], 'woman')
-  const eve = store.addPerson(['Eve'], 'woman')
-  const frank = store.addPerson(['Frank'], 'man')
-  const grace = store.addPerson(['Grace'], 'woman')
-  const henry = store.addPerson(['Henry'], 'man')
+  // Name pools
+  const names = [
+    'Alice', 'Bob', 'Charlie', 'Diana', 'Eve', 'Frank', 'Grace', 'Henry',
+    'Iris', 'Jack', 'Kate', 'Leo', 'Maya', 'Nina', 'Oscar', 'Priya',
+    'Quinn', 'Rita', 'Sam', 'Tara', 'Uma', 'Vic', 'Wei', 'Xia',
+    'Yuki', 'Zara', 'Ari', 'Blake', 'Casey', 'Drew'
+  ]
+
+  const genderTypes = ['woman', 'man', 'nonbinary', 'person', 'trans woman', 'trans man']
+  const relationshipTypes = ['friend', 'colleague', 'partner', 'sibling', 'mentor', 'acquaintance', 'roommate']
+
+  // Create 25 people + 1 isolated
+  const people = names.map(name =>
+    store.addPerson([name], pick(genderTypes))
+  )
   // Create isolated node for testing (intentionally has no relationships)
   store.addPerson(['Isolated'], 'person')
 
-  // === MUTUALLY CONFIRMED ===
-  // Alice and Bob both self-report being "partners"
-  store.addClaim(alice.id, alice.id, bob.id, 'partner')
-  store.addClaim(bob.id, bob.id, alice.id, 'partner')
+  // === CORE RELATIONSHIPS (hand-crafted for specific test cases) ===
 
-  // === CORROBORATED ===
-  // Multiple people (Charlie, Diana, Eve) all say Alice and Bob are partners
-  store.addClaim(charlie.id, alice.id, bob.id, 'partner')
-  store.addClaim(diana.id, alice.id, bob.id, 'partner')
-  store.addClaim(eve.id, alice.id, bob.id, 'partner')
+  // Mutually confirmed partners
+  const [alice, bob] = people
+  if (alice && bob) {
+    store.addClaim(alice.id, alice.id, bob.id, 'partner')
+    store.addClaim(bob.id, bob.id, alice.id, 'partner')
 
-  // === SELF-REPORTED (one-way) ===
-  // Charlie self-reports knowing Diana
-  store.addClaim(charlie.id, charlie.id, diana.id, 'friend')
+    // Corroborate this relationship with 5 witnesses
+    for (const witness of pickN(people.slice(2), 5)) {
+      store.addClaim(witness.id, alice.id, bob.id, 'partner')
+    }
+  }
 
-  // === THIRD-PARTY ===
-  // Frank (third party) reports that Diana and Eve are colleagues
-  store.addClaim(frank.id, diana.id, eve.id, 'colleague')
+  // Mutually confirmed siblings
+  const [grace, henry] = people.slice(6, 8)
+  if (grace && henry) {
+    store.addClaim(grace.id, grace.id, henry.id, 'sibling')
+    store.addClaim(henry.id, henry.id, grace.id, 'sibling')
+  }
 
-  // === CONSENSUS ===
-  // Multiple people report different types for the same relationship pair
-  // Charlie-Diana relationship has multiple reported types
-  store.addClaim(alice.id, charlie.id, diana.id, 'friend') // 2 votes
-  store.addClaim(bob.id, charlie.id, diana.id, 'friend')   // 2 votes
-  store.addClaim(eve.id, charlie.id, diana.id, 'colleague') // 1 vote
-  store.addClaim(frank.id, charlie.id, diana.id, 'acquaintance') // 1 vote
+  // === AUTOMATED NETWORK GENERATION ===
 
-  // === MORE MUTUALLY CONFIRMED ===
-  // Grace and Henry mutually confirm being "siblings"
-  store.addClaim(grace.id, grace.id, henry.id, 'sibling')
-  store.addClaim(henry.id, henry.id, grace.id, 'sibling')
+  // Each person reports 3-6 relationships they're part of (self-reported)
+  for (const person of people) {
+    const numRelationships = 3 + Math.floor(Math.random() * 4) // 3-6
+    const targets = pickN(people.filter(p => p.id !== person.id), numRelationships)
 
-  // === MIXED SCENARIOS ===
+    for (const target of targets) {
+      const relType = pick(relationshipTypes)
+      store.addClaim(person.id, person.id, target.id, relType)
 
-  // Eve self-reports being friends with Frank, but Frank doesn't confirm
-  store.addClaim(eve.id, eve.id, frank.id, 'friend')
+      // 40% chance the target confirms it back (creates mutual confirmation)
+      if (Math.random() < 0.4) {
+        store.addClaim(target.id, target.id, person.id, relType)
+      }
+    }
+  }
 
-  // Multiple people report Grace-Frank relationship (corroborated third-party)
-  store.addClaim(alice.id, grace.id, frank.id, 'dating')
-  store.addClaim(bob.id, grace.id, frank.id, 'dating')
-  store.addClaim(charlie.id, grace.id, frank.id, 'dating')
+  // Each person also observes 2-4 third-party relationships
+  for (const observer of people) {
+    const numObservations = 2 + Math.floor(Math.random() * 3) // 2-4
 
-  // Alice self-reports multiple relationships
-  store.addClaim(alice.id, alice.id, charlie.id, 'friend')
-  store.addClaim(alice.id, alice.id, diana.id, 'friend')
-  store.addClaim(alice.id, alice.id, eve.id, 'colleague')
+    for (let i = 0; i < numObservations; i++) {
+      const [source, target] = pickN(people.filter(p => p.id !== observer.id), 2)
+      if (source && target) {
+        const relType = pick(relationshipTypes)
+        store.addClaim(observer.id, source.id, target.id, relType)
+      }
+    }
+  }
 
-  // Complex web: multiple people reporting about Henry's connections
-  store.addClaim(diana.id, henry.id, alice.id, 'friend')
-  store.addClaim(eve.id, henry.id, alice.id, 'friend')
-  store.addClaim(frank.id, henry.id, bob.id, 'colleague')
-  store.addClaim(grace.id, henry.id, charlie.id, 'friend')
+  // Create consensus scenarios: pick 5 random pairs and have 4+ people report different types
+  for (let i = 0; i < 5; i++) {
+    const [source, target] = pickN(people, 2)
+    if (!source || !target) continue
 
-  // Self-report that's also corroborated
-  store.addClaim(bob.id, bob.id, charlie.id, 'friend')
-  store.addClaim(alice.id, bob.id, charlie.id, 'friend')
-  store.addClaim(diana.id, bob.id, charlie.id, 'friend')
+    const types = pickN(relationshipTypes, 3) // 3 different relationship types
+    const observers = pickN(people, 6) // 6 observers
 
-  // Temporal data: add some dated relationships
+    // Distribute observers across the types (weighted towards first type)
+    observers.forEach((obs, idx) => {
+      const typeIdx = idx < 3 ? 0 : idx < 5 ? 1 : 2 // 3, 2, 1 distribution
+      const type = types[typeIdx]
+      if (type) {
+        store.addClaim(obs.id, source.id, target.id, type)
+      }
+    })
+  }
+
+  // Add temporal data to ~10 random relationships
+  const allClaims = Array.from(store.claims.values())
   const now = new Date()
-  const oneYearAgo = new Date(now)
-  oneYearAgo.setFullYear(now.getFullYear() - 1)
-  const sixMonthsAgo = new Date(now)
-  sixMonthsAgo.setMonth(now.getMonth() - 6)
 
-  // Add ended relationship
-  store.addClaim(diana.id, diana.id, frank.id, 'ex-partner', {
-    startDate: oneYearAgo.toISOString().split('T')[0],
-    endDate: sixMonthsAgo.toISOString().split('T')[0],
-  })
+  for (const claim of pickN(allClaims, Math.min(10, allClaims.length))) {
+    const monthsAgo = 1 + Math.floor(Math.random() * 24) // 1-24 months ago
+    const startDate = new Date(now)
+    startDate.setMonth(now.getMonth() - monthsAgo)
 
-  // Add ongoing relationship with start date
-  store.addClaim(eve.id, eve.id, grace.id, 'roommate', {
-    startDate: sixMonthsAgo.toISOString().split('T')[0],
-  })
+    // 30% chance relationship has ended
+    if (Math.random() < 0.3) {
+      const endMonthsAgo = Math.floor(Math.random() * monthsAgo)
+      const endDate = new Date(now)
+      endDate.setMonth(now.getMonth() - endMonthsAgo)
+
+      store.updateClaim(claim.id, {
+        startDate: startDate.toISOString().split('T')[0],
+        endDate: endDate.toISOString().split('T')[0],
+      })
+    } else {
+      store.updateClaim(claim.id, {
+        startDate: startDate.toISOString().split('T')[0],
+      })
+    }
+  }
 
   console.log('Sample data generated:')
   console.log(`- ${store.people.size} people`)
   console.log(`- ${store.claims.size} claims`)
   console.log('Test coverage:')
-  console.log('  ✓ Mutually confirmed (Alice-Bob, Grace-Henry)')
-  console.log('  ✓ Corroborated (Alice-Bob confirmed by 3+ others)')
-  console.log('  ✓ Self-reported (Charlie, Eve, others)')
-  console.log('  ✓ Third-party (Frank reporting Diana-Eve)')
-  console.log('  ✓ Consensus (Charlie-Diana with multiple types)')
-  console.log('  ✓ Isolated node (Isolated has no relationships)')
-  console.log('  ✓ Temporal data (dated relationships)')
+  console.log('  ✓ Mutually confirmed relationships')
+  console.log('  ✓ Corroborated claims (multiple witnesses)')
+  console.log('  ✓ Self-reported relationships (each person reports 3-6)')
+  console.log('  ✓ Third-party observations (each person observes 2-4)')
+  console.log('  ✓ Consensus scenarios (multiple types per relationship)')
+  console.log('  ✓ Isolated node (1 person with no relationships)')
+  console.log('  ✓ Temporal data (~10 relationships with dates)')
 }
 
 // Expose to window for console access
