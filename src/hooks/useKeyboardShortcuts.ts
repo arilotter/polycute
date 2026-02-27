@@ -92,4 +92,17 @@ export const GLOBAL_SHORTCUTS: Shortcut[] = [
     description: 'Delete selected item',
     handler: () => {},
   },
+  {
+    key: 'z',
+    ctrl: true,
+    description: 'Undo',
+    handler: () => {},
+  },
+  {
+    key: 'z',
+    ctrl: true,
+    shift: true,
+    description: 'Redo',
+    handler: () => {},
+  },
 ]

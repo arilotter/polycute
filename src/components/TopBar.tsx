@@ -3,11 +3,12 @@
  * Shows active perspective and allows quick switching
  */
 
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import useStore from '../store/useStore'
 import { Button, Dropdown, Panel } from './primitives'
 import { Checkbox } from './primitives/Checkbox'
 import { generateSampleData } from '../data/sampleData'
+import { downloadJSON, parseJSONFile, validateDatabaseExport } from '../data/export'
 
 export function TopBar() {
   const people = useStore((s) => s.people)
@@ -19,8 +20,11 @@ export function TopBar() {
   const theme = useStore((s) => s.theme)
   const debugMode = useStore((s) => s.debugMode)
   const toggleDebugMode = useStore((s) => s.toggleDebugMode)
+  const exportAll = useStore((s) => s.exportAll)
+  const importAll = useStore((s) => s.importAll)
 
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Memoize people array to prevent re-renders
   const peopleArray = useMemo(() => {
@@ -52,6 +56,46 @@ export function TopBar() {
 
   const handleGenerateDummyData = () => {
     generateSampleData()
+  }
+
+  const handleExportDatabase = () => {
+    const data = exportAll()
+    const timestamp = new Date().toISOString().split('T')[0]
+    downloadJSON(`polycute-export-${timestamp}.json`, data)
+    setSettingsOpen(false)
+  }
+
+  const handleImportDatabase = async () => {
+    if (!fileInputRef.current?.files?.[0]) return
+
+    const file = fileInputRef.current.files[0]
+
+    try {
+      const data = await parseJSONFile(file)
+      const validation = validateDatabaseExport(data)
+
+      if (!validation.valid) {
+        alert(`Import failed: ${validation.error}`)
+        return
+      }
+
+      const confirmed = confirm(
+        'This will replace ALL existing data with the imported data. Are you sure?'
+      )
+
+      if (confirmed) {
+        importAll(data)
+        alert('Database imported successfully!')
+        setSettingsOpen(false)
+      }
+    } catch (error) {
+      alert(`Import failed: ${error instanceof Error ? error.message : 'Unknown error'}`)
+    } finally {
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+    }
   }
 
   return (
@@ -140,6 +184,30 @@ export function TopBar() {
               </div>
 
                 <div className='font-bold'>manage data</div>
+
+                <Button onClick={handleExportDatabase}>
+                  export database
+                </Button>
+                <div className='text-xs opacity-70'>
+                  download all data as JSON
+                </div>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json"
+                  onChange={handleImportDatabase}
+                  style={{ display: 'none' }}
+                />
+                <Button onClick={() => fileInputRef.current?.click()}>
+                  import database
+                </Button>
+                <div className='text-xs opacity-70'>
+                  upload JSON file (replaces all data)
+                </div>
+
+                <div className='divider' />
+
                 <Button
                   variant="danger"
                   onClick={handleWipeLocalStorage}

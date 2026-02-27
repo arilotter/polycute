@@ -26,6 +26,10 @@ export default function App() {
   const setEditPerspective = useStore((s) => s.setEditPerspective)
   const people = useStore((s) => s.people)
   const addPerson = useStore((s) => s.addPerson)
+  const undo = useStore((s) => s.undo)
+  const redo = useStore((s) => s.redo)
+  const canUndo = useStore((s) => s.canUndo)
+  const canRedo = useStore((s) => s.canRedo)
 
   const shortcuts: Shortcut[] = [
     {
@@ -64,6 +68,27 @@ export default function App() {
       key: 'i',
       description: 'Enter interview mode',
       handler: () => setShowIntervieweeSelector(true),
+    },
+    {
+      key: 'z',
+      ctrl: true,
+      description: 'Undo',
+      handler: () => {
+        if (canUndo()) {
+          undo()
+        }
+      },
+    },
+    {
+      key: 'z',
+      ctrl: true,
+      shift: true,
+      description: 'Redo',
+      handler: () => {
+        if (canRedo()) {
+          redo()
+        }
+      },
     },
   ]
 
