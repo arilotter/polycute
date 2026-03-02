@@ -87,6 +87,11 @@ export function AutocompleteInput({
     setSelectedIndex(0)
   }
 
+  // Sync input value when initialValue prop changes (e.g. switching between items)
+  useEffect(() => {
+    setInputValue(initialValue)
+  }, [initialValue])
+
   // Handle option selection
   const handleSelect = (option: AutocompleteOption) => {
     if (option.value === '__CREATE__') {
@@ -96,10 +101,11 @@ export function AutocompleteInput({
       } else {
         onSelect(newValue)
       }
+      setInputValue(newValue)
     } else {
       onSelect(option.value)
+      setInputValue(option.label)
     }
-    setInputValue('')
     setIsOpen(false)
   }
 
@@ -131,7 +137,7 @@ export function AutocompleteInput({
       case 'Escape':
         e.preventDefault()
         setIsOpen(false)
-        setInputValue('')
+        setInputValue(initialValue)
         break
     }
   }

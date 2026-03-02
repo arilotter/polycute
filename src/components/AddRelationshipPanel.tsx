@@ -150,58 +150,40 @@ export function AddRelationshipPanel() {
           </div>
         )}
 
-        {showingTypeSelector ? (
-          <>
-            <div className="mb-3">
-              <div className="mb-1">type:</div>
-              <AutocompleteInput
-                options={typeOptions}
-                onSelect={handleTypeSelect}
-                placeholder="relationship type..."
-                autoFocus={true}
-              />
-            </div>
+        <div className="mb-3">
+          <div className="mb-1">type:</div>
+          {showingTypeSelector ? (
+            <AutocompleteInput
+              options={typeOptions}
+              onSelect={handleTypeSelect}
+              placeholder="relationship type..."
+              autoFocus={true}
+            />
+          ) : (
+            <Input value={type} disabled />
+          )}
+        </div>
 
-            <div className="mb-3">
-              <label className="label flex items-center gap-2 cursor-pointer">
-                <Checkbox
-                  checked={tempMutual}
-                  onChange={handleMutualToggle}
-                />
-                <span>mutual (creates both A→B and B→A)</span>
-              </label>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="mb-3">
-              <div className="mb-1">type:</div>
-              <Input
-                value={type}
-                disabled
-              />
-            </div>
+        <div className="mb-3">
+          <label className="label flex items-center gap-2 cursor-pointer">
+            <Checkbox
+              checked={tempMutual}
+              onChange={handleMutualToggle}
+            />
+            <span>{showingTypeSelector ? 'mutual (creates both A→B and B→A)' : 'mutual'}</span>
+          </label>
+        </div>
 
-            <div className="mb-3">
-              <label className="label flex items-center gap-2 cursor-pointer">
-                <Checkbox
-                  checked={tempMutual}
-                  onChange={handleMutualToggle}
-                />
-                <span>mutual</span>
-              </label>
-            </div>
-
-            <div className="mb-3">
-              <div className="mb-1">to: (click node or type name)</div>
-              <AutocompleteInput
-                options={personOptions}
-                onSelect={handleTargetSelect}
-                placeholder="search person..."
-                allowCreate={false}
-              />
-            </div>
-          </>
+        {!showingTypeSelector && (
+          <div className="mb-3">
+            <div className="mb-1">to: (click node or type name)</div>
+            <AutocompleteInput
+              options={personOptions}
+              onSelect={handleTargetSelect}
+              placeholder="search person..."
+              allowCreate={false}
+            />
+          </div>
         )}
 
         <div className="flex gap-2">
