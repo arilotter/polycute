@@ -66,7 +66,6 @@ export function KeyboardShortcutsHelp({ shortcuts, onClose }: KeyboardShortcutsH
             >
               <code
                 style={{
-                  fontFamily: 'monospace',
                   fontSize: '0.75rem',
                   color: 'var(--fgSubtle)',
                 }}

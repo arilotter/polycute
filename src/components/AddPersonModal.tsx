@@ -56,7 +56,6 @@ export function AddPersonModal({ onClose }: AddPersonModalProps) {
       <Panel
         variant="bordered"
         style={{
-          fontFamily: 'monospace',
           fontSize: '0.75rem',
           lineHeight: '1rem',
           width: '20rem',

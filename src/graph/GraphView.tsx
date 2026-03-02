@@ -225,7 +225,6 @@ export function GraphView() {
       className="w-full h-full"
       style={{
         display: 'block',
-        backgroundColor: theme === 'dark' ? '#000000' : '#ffffff',
       }}
       onClick={handleBackgroundClick}
       onContextMenu={handleBackgroundRightClick}
@@ -245,6 +244,8 @@ export function GraphView() {
         <g className="edges" />
         <g className="nodes" />
       </g>
+        {scopedClaims.length  === 0&& <text x="50%" y="50%" className='fill-[var(--fg)] [text-anchor:middle]'>no nodes visible in this view. pick a different perspective or filter.</text>}
+
     </svg>
   )
 }

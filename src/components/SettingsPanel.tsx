@@ -108,7 +108,6 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
         <Panel
           variant="bordered"
           style={{
-            fontFamily: 'monospace',
             fontSize: '0.75rem',
             lineHeight: '1rem',
             width: '28rem',

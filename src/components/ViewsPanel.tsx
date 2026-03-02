@@ -88,7 +88,7 @@ export function ViewsPanel() {
 
   return (
     <Panel
-      className="absolute top-0 left-0 right-0 bottom-0 font-mono text-xs overflow-y-auto [&>*]:p-2"
+      className="font-mono text-xs overflow-y-auto [&>*]:p-2"
     >
       <Dropdown
         value={activeSynthesisViewId || ''}

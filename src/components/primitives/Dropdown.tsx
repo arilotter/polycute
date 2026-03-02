@@ -135,7 +135,6 @@ export function Dropdown<T = string>({
                   backgroundColor: 'var(--bg)',
                   color: 'var(--fg)',
                   border: '1px solid var(--border)',
-                  fontFamily: 'monospace',
                   fontSize: 'inherit',
                   outline: 'none',
                 }}

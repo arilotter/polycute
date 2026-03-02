@@ -217,7 +217,6 @@ export function SQLEditorPanel({ onClose, editingViewId }: SQLEditorPanelProps) 
             style={{
               width: '100%',
               minHeight: '200px',
-              fontFamily: 'monospace',
               fontSize: '0.875rem',
               padding: '0.5rem',
               background: 'var(--bg)',
@@ -306,7 +305,7 @@ export function SQLEditorPanel({ onClose, editingViewId }: SQLEditorPanelProps) 
                 background: '#ff000020',
                 border: '1px solid #ff0000',
                 color: '#ff0000',
-                fontFamily: 'monospace',
+                fontFamily: '',
                 fontSize: '0.875rem',
               }}
             >
@@ -327,7 +326,7 @@ export function SQLEditorPanel({ onClose, editingViewId }: SQLEditorPanelProps) 
                 ✓ Query successful ({previewResults.length} result{previewResults.length !== 1 ? 's' : ''} shown)
               </div>
               {previewResults.length > 0 && (
-                <div style={{ fontSize: '0.75rem', fontFamily: 'monospace' }}>
+                <div style={{ fontSize: '0.75rem' }}>
                   {previewResults.map((edge, idx) => (
                     <div key={idx}>
                       {edge.sourceId} → {edge.targetId} ({edge.type || 'no type'})

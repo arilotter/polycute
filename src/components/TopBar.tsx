@@ -5,7 +5,7 @@
 
 import { useMemo, useState } from 'react'
 import useStore from '../store/useStore'
-import { Button, Dropdown } from './primitives'
+import { Button, Dropdown, Panel } from './primitives'
 import { SettingsPanel } from './SettingsPanel'
 
 export function TopBar() {
@@ -29,21 +29,15 @@ export function TopBar() {
 
   return (
     <>
-      <div
+      <Panel
         className="panel"
         style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
           padding: '0.5rem 0.75rem',
           fontSize: '0.75rem',
           lineHeight: '1rem',
-          fontFamily: 'monospace',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid var(--border)',
         }}
       >
         {/* Left side */}
@@ -79,7 +73,7 @@ export function TopBar() {
             settings
           </Button>
         </div>
-      </div>
+      </Panel>
 
       {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
     </>

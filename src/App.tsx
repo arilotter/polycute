@@ -126,23 +126,8 @@ export default function App() {
       }}
     >
       <TopBar />
-      <div
-        className="absolute top-[33px] left-0 bottom-0 w-64"
-        style={{
-          borderRight: '1px solid var(--border)',
-        }}
-      >
+      <div className='flex h-full'>
         <ViewsPanel />
-      </div>
-      <div
-        className="absolute"
-        style={{
-          top: '33px',
-          left: '257px', // w-64 = 256px + 1px border
-          right: 0,
-          bottom: 0,
-        }}
-      >
         <GraphView />
       </div>
       <Legend />
