@@ -16,10 +16,6 @@ import type { Claim, PermissionScope } from '../types'
  * This is the core privacy function.
  */
 export function scopeClaims(claims: Claim[], scope: PermissionScope): Claim[] {
-  // Empty array = omniscient mode (show all claims)
-  if (scope.length === 0) {
-    return claims
-  }
 
   // Filter to only claims from the specified perspectives
   const allowedIds = new Set(scope)

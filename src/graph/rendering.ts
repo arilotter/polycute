@@ -19,7 +19,6 @@ export function renderNodes(
   genderConfigs: Map<string, GenderTypeConfig>,
   getDisplayName: (id: string) => string,
   onNodeClick?: (id: string, event: MouseEvent) => void,
-  onNodeRightClick?: (id: string, event: MouseEvent) => void,
   theme: 'light' | 'dark' = 'dark',
 ): void {
   const nodeGroup = d3.select(svg).select<SVGGElement>('g.nodes')
@@ -118,13 +117,6 @@ export function renderNodes(
     })
   }
 
-  if (onNodeRightClick) {
-    nodeMerge.on('contextmenu', (event, d) => {
-      event.preventDefault()
-      event.stopPropagation()
-      onNodeRightClick(d.id, event)
-    })
-  }
 }
 
 /**

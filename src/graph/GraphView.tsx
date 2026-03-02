@@ -82,13 +82,17 @@ export function GraphView() {
       ids.add(claim.targetId)
     }
 
-    // Always include ALL people so isolated/unconnected people are visible
-    for (const personId of people.keys()) {
-      ids.add(personId)
+    // In omniscient mode (no perspective filter, no synthesis view),
+    // include all people so isolated/unconnected people are visible
+    const isFiltered = scope.length > 0 || !!activeSynthesisViewId
+    if (!isFiltered) {
+      for (const personId of people.keys()) {
+        ids.add(personId)
+      }
     }
 
     return ids
-  }, [scopedClaims, people])
+  }, [scopedClaims, people, scope, activeSynthesisViewId])
 
   // Stable handlers
   const handleNodeClick = useCallback((id: string) => {
@@ -103,25 +107,17 @@ export function GraphView() {
     setDetailPanel({ kind: 'person', id })
   }, [interactionMode, setDetailPanel])
 
-  const handleNodeRightClick = useCallback((id: string, event: MouseEvent) => {
-    setContextMenu({
-      x: event.clientX,
-      y: event.clientY,
-      target: { kind: 'node', personId: id }
-    })
-  }, [setContextMenu])
-
   const handleEdgeClick = useCallback((claimId: string) => {
     setDetailPanel({ kind: 'claim', id: claimId })
   }, [setDetailPanel])
 
-  const handleDragConnect = useCallback((sourceId: string, targetId: string) => {
-    // Enter adding-relationship mode with source pre-set, and store target for later
-    // We enter the mode and immediately the user just needs to pick a type
+  const handleDragConnect = useCallback((sourceId: string, targetId: string | null) => {
+    // Enter adding-relationship mode with source pre-set
     setInteractionMode({ kind: 'adding-relationship', sourceId, type: '', mutual: true })
-    // Store target ID temporarily so we can complete after type selection
-    // We'll use a custom event to communicate the pre-selected target
-    window.dispatchEvent(new CustomEvent('polycute:drag-connect-target', { detail: { targetId } }))
+    // If we have a target (from drag), pre-fill it
+    if (targetId) {
+      window.dispatchEvent(new CustomEvent('polycute:drag-connect-target', { detail: { targetId } }))
+    }
   }, [setInteractionMode])
 
   const handleEdgeRightClick = useCallback((claimId: string, event: MouseEvent) => {
@@ -151,7 +147,6 @@ export function GraphView() {
     getDisplayName: getPersonDisplayName,
     updateNodePosition,
     onNodeClick: handleNodeClick,
-    onNodeRightClick: handleNodeRightClick,
     onEdgeClick: handleEdgeClick,
     onEdgeRightClick: handleEdgeRightClick,
     onDragConnect: handleDragConnect,

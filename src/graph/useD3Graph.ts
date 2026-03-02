@@ -31,10 +31,9 @@ interface UseD3GraphProps {
   getDisplayName: (id: string) => string
   updateNodePosition: (id: string, x: number, y: number, vx: number, vy: number) => void
   onNodeClick?: (id: string, event: MouseEvent) => void
-  onNodeRightClick?: (id: string, event: MouseEvent) => void
   onEdgeClick?: (claimId: string, event: MouseEvent) => void
   onEdgeRightClick?: (claimId: string, event: MouseEvent) => void
-  onDragConnect?: (sourceId: string, targetId: string) => void
+  onDragConnect?: (sourceId: string, targetId: string | null) => void
 }
 
 export function useD3Graph(
@@ -55,7 +54,6 @@ export function useD3Graph(
     getDisplayName,
     updateNodePosition,
     onNodeClick,
-    onNodeRightClick,
     onEdgeClick,
     onEdgeRightClick,
     onDragConnect,
@@ -68,7 +66,6 @@ export function useD3Graph(
     getDisplayName,
     updateNodePosition,
     onNodeClick,
-    onNodeRightClick,
     onEdgeClick,
     onEdgeRightClick,
     onDragConnect,
@@ -79,7 +76,6 @@ export function useD3Graph(
       getDisplayName,
       updateNodePosition,
       onNodeClick,
-      onNodeRightClick,
       onEdgeClick,
       onEdgeRightClick,
       onDragConnect,
@@ -89,9 +85,6 @@ export function useD3Graph(
   // Create stable wrapper functions that always call the latest callback from the ref
   const stableOnNodeClick = useRef((id: string, event: MouseEvent) => {
     callbacksRef.current.onNodeClick?.(id, event)
-  })
-  const stableOnNodeRightClick = useRef((id: string, event: MouseEvent) => {
-    callbacksRef.current.onNodeRightClick?.(id, event)
   })
   const stableOnEdgeClick = useRef((claimId: string, event: MouseEvent) => {
     callbacksRef.current.onEdgeClick?.(claimId, event)
@@ -210,7 +203,7 @@ export function useD3Graph(
 
     // Render nodes and edges
     createArrowheadMarkers(svg, relConfigs)
-    renderNodes(svg, simulationNodes, genderConfigs, callbacksRef.current.getDisplayName, stableOnNodeClick.current, stableOnNodeRightClick.current, theme)
+    renderNodes(svg, simulationNodes, genderConfigs, callbacksRef.current.getDisplayName, stableOnNodeClick.current, theme)
     renderEdges(svg, edges, relConfigs, stableOnEdgeClick.current, stableOnEdgeRightClick.current, debugMode)
 
     // Immediately update positions after rendering to sync edges with nodes
@@ -303,9 +296,8 @@ export function useD3Graph(
           const nodeGroup = target?.closest('g.node')
           const targetId = nodeGroup?.getAttribute('data-person-id')
 
-          if (targetId && targetId !== dragConnectSourceId) {
-            callbacksRef.current.onDragConnect?.(dragConnectSourceId, targetId)
-          }
+          const validTargetId = (targetId && targetId !== dragConnectSourceId) ? targetId : null
+          callbacksRef.current.onDragConnect?.(dragConnectSourceId, validTargetId)
 
           dragConnectSourceId = null
         }

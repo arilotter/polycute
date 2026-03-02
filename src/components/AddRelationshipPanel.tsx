@@ -27,8 +27,11 @@ export function AddRelationshipPanel() {
   const mutual = isAddingRelationship ? interactionMode.mutual : true
 
   const [tempMutual, setTempMutual] = useState(mutual)
+  const [pendingSourceId, setPendingSourceId] = useState<string | null>(null)
   const [pendingTargetId, setPendingTargetId] = useState<string | null>(null)
   const [dragConnectTargetId, setDragConnectTargetId] = useState<string | null>(null)
+
+  const effectiveSourceId = sourceId || pendingSourceId
 
   // Build autocomplete options from existing relationship types
   const typeOptions: AutocompleteOption[] = useMemo(() => {
@@ -39,16 +42,21 @@ export function AddRelationshipPanel() {
     }))
   }, [relationshipTypeConfigs])
 
-  // Build autocomplete options for target person selection
-  const personOptions: AutocompleteOption[] = useMemo(() => {
+  // Build autocomplete options for person selection (source and target)
+  const allPersonOptions: AutocompleteOption[] = useMemo(() => {
     return Array.from(people.values())
-      .filter((p) => p.id !== sourceId)
       .map((p) => ({
         label: getPersonDisplayName(p.id),
         value: p.id,
       }))
       .sort((a, b) => a.label.localeCompare(b.label))
-  }, [people, getPersonDisplayName, sourceId])
+  }, [people, getPersonDisplayName])
+
+  // Target options exclude the effective source
+  const targetPersonOptions = useMemo(() => {
+    if (!effectiveSourceId) return allPersonOptions
+    return allPersonOptions.filter((p) => p.value !== effectiveSourceId)
+  }, [allPersonOptions, effectiveSourceId])
 
   // Listen for drag-connect target events
   useEffect(() => {
@@ -77,6 +85,7 @@ export function AddRelationshipPanel() {
     if (isAddingRelationship) {
       setTempMutual(mutual)
     } else {
+      setPendingSourceId(null)
       setDragConnectTargetId(null)
       setPendingTargetId(null)
     }
@@ -87,15 +96,16 @@ export function AddRelationshipPanel() {
     return null
   }
 
-  const sourcePerson = people.get(sourceId)
-  const sourceDisplayName = sourcePerson ? getPersonDisplayName(sourceId) : 'unknown'
   const effectiveTargetId = pendingTargetId ?? dragConnectTargetId
 
+  const handleSourceSelect = (id: string) => {
+    setPendingSourceId(id)
+  }
+
   const handleTypeSelect = (selectedType: string) => {
-    // Update mode with the selected type
     setInteractionMode({
       kind: 'adding-relationship',
-      sourceId,
+      sourceId: effectiveSourceId || '',
       type: selectedType,
       mutual: tempMutual,
     })
@@ -107,7 +117,7 @@ export function AddRelationshipPanel() {
     if (type) {
       setInteractionMode({
         kind: 'adding-relationship',
-        sourceId,
+        sourceId: effectiveSourceId || '',
         type,
         mutual: newMutual,
       })
@@ -115,14 +125,14 @@ export function AddRelationshipPanel() {
   }
 
   const handleTargetSelect = (targetId: string) => {
-    if (targetId === sourceId) return
+    if (targetId === effectiveSourceId) return
     setPendingTargetId(targetId)
   }
 
   const handleConfirm = () => {
     const targetId = pendingTargetId ?? dragConnectTargetId
-    if (!editPerspectiveId || !type || !targetId) return
-    addClaim(editPerspectiveId, sourceId, targetId, type, { mutual: tempMutual })
+    if (!editPerspectiveId || !effectiveSourceId || !type || !targetId) return
+    addClaim(editPerspectiveId, effectiveSourceId, targetId, type, { mutual: tempMutual })
     setInteractionMode({ kind: 'normal' })
   }
 
@@ -140,11 +150,28 @@ export function AddRelationshipPanel() {
 
         <div className="mb-3">
           <div className="mb-1">from:</div>
-          <Input
-            value={sourceDisplayName}
-            disabled
-            className="opacity-50"
-          />
+          {effectiveSourceId ? (
+            <div className="flex gap-2 items-center">
+              <Input
+                value={getPersonDisplayName(effectiveSourceId)}
+                disabled
+                className="flex-1 opacity-50"
+              />
+              {!sourceId && (
+                <Button onClick={() => setPendingSourceId(null)}>
+                  clear
+                </Button>
+              )}
+            </div>
+          ) : (
+            <AutocompleteInput
+              options={allPersonOptions}
+              onSelect={handleSourceSelect}
+              placeholder="search person..."
+              allowCreate={false}
+              autoFocus={true}
+            />
+          )}
         </div>
 
         <div className="mb-3">
@@ -153,7 +180,7 @@ export function AddRelationshipPanel() {
             options={typeOptions}
             onSelect={handleTypeSelect}
             placeholder="relationship type..."
-            autoFocus={!type}
+            autoFocus={!!effectiveSourceId && !type}
             initialValue={type}
           />
         </div>
@@ -173,7 +200,7 @@ export function AddRelationshipPanel() {
             </div>
           ) : type ? (
             <AutocompleteInput
-              options={personOptions}
+              options={targetPersonOptions}
               onSelect={handleTargetSelect}
               placeholder="search person..."
               allowCreate={false}
@@ -200,7 +227,7 @@ export function AddRelationshipPanel() {
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={!type || !effectiveTargetId || !editPerspectiveId}
+            disabled={!effectiveSourceId || !type || !effectiveTargetId || !editPerspectiveId}
           >
             add
           </Button>

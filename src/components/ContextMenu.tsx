@@ -12,10 +12,8 @@ export function ContextMenu() {
   const setContextMenu = useStore((s) => s.setContextMenu)
   const setDetailPanel = useStore((s) => s.setDetailPanel)
   const setInteractionMode = useStore((s) => s.setInteractionMode)
-  const deletePerson = useStore((s) => s.deletePerson)
   const deleteClaim = useStore((s) => s.deleteClaim)
   const setScope = useStore((s) => s.setScope)
-  const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
 
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -62,55 +60,6 @@ export function ContextMenu() {
   const handleAction = (action: () => void) => {
     action()
     setContextMenu(null)
-  }
-
-  // Node menu
-  if (contextMenu.target.kind === 'node') {
-    const personId = contextMenu.target.personId
-    const displayName = getPersonDisplayName(personId)
-
-    return (
-      <Panel
-        ref={menuRef}
-        className="fixed font-mono text-xs z-50"
-        style={{
-          left: `${x}px`,
-          top: `${y}px`,
-        }}
-      >
-        <div className="py-1">
-          <button
-            className="w-full text-left px-3 py-1"
-            onClick={() => handleAction(() => {
-              setDetailPanel({ kind: 'person', id: personId })
-            })}
-          >
-            edit
-          </button>
-          <button
-            className="w-full text-left px-3 py-1"
-            onClick={() => handleAction(() => {
-              // Enter adding-relationship mode with empty type (panel will show type selector)
-              setInteractionMode({ kind: 'adding-relationship', sourceId: personId, type: '', mutual: true })
-            })}
-          >
-            add relationship
-          </button>
-          <div className="divider my-1" />
-          <button
-            className="w-full text-left px-3 py-1"
-            onClick={() => handleAction(() => {
-              const confirmed = confirm(`delete ${displayName}? this will also delete all associated claims.`)
-              if (confirmed) {
-                deletePerson(personId)
-              }
-            })}
-          >
-            delete
-          </button>
-        </div>
-      </Panel>
-    )
   }
 
   // Edge menu
@@ -168,6 +117,15 @@ export function ContextMenu() {
         >
           add person
         </button>
+        <button
+          className="w-full text-left px-3 py-1"
+          onClick={() => handleAction(() => {
+            setInteractionMode({ kind: 'adding-relationship', sourceId: '', type: '', mutual: true })
+          })}
+        >
+          add relationship
+        </button>
+        <div className="divider my-1" />
         <button
           className="w-full text-left px-3 py-1"
           onClick={() => handleAction(() => {
