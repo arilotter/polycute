@@ -22,7 +22,7 @@ export function AddRelationshipPanel() {
   const isAddingRelationship = interactionMode.kind === 'adding-relationship'
   const sourceId = isAddingRelationship ? interactionMode.sourceId : ''
   const type = isAddingRelationship ? interactionMode.type : ''
-  const mutual = isAddingRelationship ? interactionMode.mutual : false
+  const mutual = isAddingRelationship ? interactionMode.mutual : true
 
   const [showingTypeSelector, setShowingTypeSelector] = useState(!type)
   const [tempMutual, setTempMutual] = useState(mutual)

@@ -9,6 +9,7 @@ import { Button, Dropdown, Panel } from './primitives'
 import { Checkbox } from './primitives/Checkbox'
 import { generateSampleData } from '../data/sampleData'
 import { downloadJSON, parseJSONFile, validateDatabaseExport } from '../data/export'
+import { PerspectiveImportPanel } from './PerspectiveImportPanel'
 
 export function TopBar() {
   const people = useStore((s) => s.people)
@@ -23,7 +24,11 @@ export function TopBar() {
   const exportAll = useStore((s) => s.exportAll)
   const importAll = useStore((s) => s.importAll)
 
+  const anonymousMode = useStore( s => s.isAnonymousMode)
+  const setAnonymousMode = useStore( s => s.setAnonymousMode)
+
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [showPerspectiveImport, setShowPerspectiveImport] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Memoize people array to prevent re-renders
@@ -183,6 +188,16 @@ export function TopBar() {
                 <Button onClick={() => setSettingsOpen(false)}>x</Button>
               </div>
 
+                <div className='font-bold'>options</div>
+                <label className='flex align-center gap-[1ch] cursor-pointer'>
+                  <Checkbox
+                    checked={anonymousMode}
+                    onChange={() => setAnonymousMode(!anonymousMode)}
+                    className="checkbox"
+                  />
+                  <span>hide all identities</span>
+                </label>
+
                 <div className='font-bold'>manage data</div>
 
                 <Button onClick={handleExportDatabase}>
@@ -204,6 +219,15 @@ export function TopBar() {
                 </Button>
                 <div className='text-xs opacity-70'>
                   upload JSON file (replaces all data)
+                </div>
+
+                <div className='divider' />
+
+                <Button onClick={() => setShowPerspectiveImport(true)}>
+                  import perspective
+                </Button>
+                <div className='text-xs opacity-70'>
+                  import someone's view with smart matching
                 </div>
 
                 <div className='divider' />
@@ -240,6 +264,10 @@ export function TopBar() {
             </div>
           </Panel>
         </div>
+      )}
+
+      {showPerspectiveImport && (
+        <PerspectiveImportPanel onClose={() => setShowPerspectiveImport(false)} />
       )}
     </>
   )

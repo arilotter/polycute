@@ -126,9 +126,8 @@ export function useD3Graph(
         .force('collide', d3Force.forceCollide<SimulationNode>().radius(30))
         // Add gentle attractive force to keep isolated nodes from drifting away
         .force('gravity', d3Force.forceManyBody<SimulationNode>()
-          .strength(2) // Very weak attraction
-          .distanceMin(50)
-          .distanceMax(800)) // Long range to catch distant nodes
+          .strength(3) // Very weak attraction
+          .distanceMin(50)) // Long range to catch distant nodes
         .on('tick', () => {
           updateNodePositions(svg)
           updateEdgePositions(svg)

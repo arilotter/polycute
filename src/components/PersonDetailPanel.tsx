@@ -10,6 +10,7 @@ import { AutocompleteInput } from './AutocompleteInput'
 import type { AutocompleteOption } from './AutocompleteInput'
 import { scopeClaims } from '../data/permissions'
 import { Button, Input, Textarea, Panel } from './primitives'
+import { downloadJSON } from '../data/export'
 
 export function PersonDetailPanel() {
   const detailPanelState = useStore((s) => s.detailPanelState)
@@ -20,6 +21,7 @@ export function PersonDetailPanel() {
   const updatePerson = useStore((s) => s.updatePerson)
   const setDetailPanel = useStore((s) => s.setDetailPanel)
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
+  const exportPerspective = useStore((s) => s.exportPerspective)
 
   // Get person data before any hooks
   const personId = detailPanelState?.kind === 'person' ? detailPanelState.id : null
