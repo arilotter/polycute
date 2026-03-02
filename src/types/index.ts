@@ -36,8 +36,6 @@ export interface RelationshipTypeConfig {
   color: string // hex
   lineWidth: number
   lineStyle: 'solid' | 'dashed' | 'dotted'
-  endedOpacity: number // 0-1, for relationships with endDate
-  endedLineStyle: 'solid' | 'dashed' | 'dotted' | null // null = same as lineStyle
   usageCount: number // for autocomplete ranking
 }
 
@@ -118,7 +116,6 @@ export interface ViewState {
     tags: string[]
     mode: 'or' | 'and'
   }
-  searchQuery: string
   theme: 'light' | 'dark'
 }
 
@@ -223,7 +220,6 @@ export interface StoreActions {
   toggleRelationshipTypeVisibility: (type: string) => void
   setTemporalFilter: (filter: 'all' | 'current' | 'ended') => void
   setTagFilter: (tags: string[], mode: 'or' | 'and') => void
-  setSearchQuery: (query: string) => void
 
   // UI state
   setSelectedNode: (id: string | null) => void

@@ -85,7 +85,7 @@ export function ContextMenu() {
               setDetailPanel({ kind: 'person', id: personId })
             })}
           >
-            view details
+            edit
           </button>
           <button
             className="w-full text-left px-3 py-1"
@@ -95,23 +95,6 @@ export function ContextMenu() {
             })}
           >
             add relationship
-          </button>
-          <button
-            className="w-full text-left px-3 py-1"
-            onClick={() => handleAction(() => {
-              const newName = prompt(`rename ${displayName}:`, displayName)
-              if (newName && newName.trim()) {
-                const store = useStore.getState()
-                const person = store.people.get(personId)
-                if (person) {
-                  const names = [...person.names]
-                  names[0] = newName.trim()
-                  store.updatePerson(personId, { names })
-                }
-              }
-            })}
-          >
-            rename
           </button>
           <div className="divider my-1" />
           <button
@@ -150,19 +133,7 @@ export function ContextMenu() {
               setDetailPanel({ kind: 'claim', id: claimId })
             })}
           >
-            view details
-          </button>
-          <button
-            className="w-full text-left px-3 py-1"
-            onClick={() => handleAction(() => {
-              const newType = prompt('change type to:')
-              if (newType && newType.trim()) {
-                const store = useStore.getState()
-                store.updateClaim(claimId, { type: newType.trim() })
-              }
-            })}
-          >
-            change type
+            edit
           </button>
           <div className="divider my-1" />
           <button

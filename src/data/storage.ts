@@ -63,7 +63,6 @@ interface SerializableViewState {
   visibleRelationshipTypes: string[]
   temporalFilter: 'all' | 'current' | 'ended'
   tagFilter: { tags: string[]; mode: 'or' | 'and' }
-  searchQuery: string
   theme: 'light' | 'dark'
 }
 
@@ -97,7 +96,6 @@ export function saveViewState(state: ViewState): void {
       visibleRelationshipTypes: setToArray(state.visibleRelationshipTypes),
       temporalFilter: state.temporalFilter,
       tagFilter: state.tagFilter,
-      searchQuery: state.searchQuery,
       theme: state.theme,
     }
 
@@ -150,7 +148,6 @@ export function loadViewState(): Partial<ViewState> | null {
       ),
       temporalFilter: serializable.temporalFilter,
       tagFilter: serializable.tagFilter,
-      searchQuery: serializable.searchQuery,
       theme: serializable.theme ?? 'dark',
     }
   } catch (error) {

@@ -21,7 +21,6 @@ export function renderNodes(
   onNodeClick?: (id: string, event: MouseEvent) => void,
   onNodeRightClick?: (id: string, event: MouseEvent) => void,
   theme: 'light' | 'dark' = 'dark',
-  searchQuery: string = ''
 ): void {
   const nodeGroup = d3.select(svg).select<SVGGElement>('g.nodes')
 
@@ -81,17 +80,6 @@ export function renderNodes(
     .attr('fill', theme === 'dark' ? '#ffffff' : '#000000')
     .attr('font-family', 'monospace')
 
-  // Apply search highlighting: dim non-matching nodes
-  const query = searchQuery.trim().toLowerCase()
-  if (query) {
-    nodeMerge
-      .attr('opacity', (d) => {
-        const name = getDisplayName(d.id).toLowerCase()
-        return name.includes(query) ? 1 : 0.15
-      })
-  } else {
-    nodeMerge.attr('opacity', 1)
-  }
 
   // Add hover handlers for scale-up effect
   nodeMerge
@@ -199,18 +187,14 @@ export function renderEdges(
     })
     .attr('stroke-dasharray', (d: SimulationLink) => {
       const config = relConfigs.get(d.claim.type)
-      const ended = d.claim.endDate !== null
-      const style = ended ? (config?.endedLineStyle ?? config?.lineStyle) : config?.lineStyle
-
-      switch (style) {
+      switch (config?.lineStyle) {
         case 'dashed': return '5,5'
         case 'dotted': return '2,2'
         default: return 'none'
       }
     })
     .attr('opacity', (d: SimulationLink) => {
-      const config = relConfigs.get(d.claim.type)
-      return d.claim.endDate !== null ? (config?.endedOpacity ?? 0.4) : 1
+      return d.claim.endDate !== null ? 0.4 : 1
     })
     .attr('marker-end', (d: SimulationLink) => {
       const config = relConfigs.get(d.claim.type)

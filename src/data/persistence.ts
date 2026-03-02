@@ -92,7 +92,6 @@ export function initPersistence(): void {
       visibleRelationshipTypes: state.visibleRelationshipTypes,
       temporalFilter: state.temporalFilter,
       tagFilter: state.tagFilter,
-      searchQuery: state.searchQuery,
       theme: state.theme,
     }),
     (viewState) => {

@@ -2,7 +2,7 @@
  * D3 zoom and pan behavior hook
  */
 
-import { useEffect, RefObject } from 'react'
+import { useEffect, useRef, RefObject } from 'react'
 import * as d3 from 'd3-selection'
 import * as d3Zoom from 'd3-zoom'
 
@@ -14,6 +14,8 @@ export function useD3Zoom(
   resetZoom: () => void
   setZoom: (transform: d3Zoom.ZoomTransform) => void
 } {
+  const zoomRef = useRef<d3Zoom.ZoomBehavior<SVGSVGElement, unknown> | null>(null)
+
   useEffect(() => {
     const svg = svgRef.current
     if (!svg) return
@@ -34,29 +36,29 @@ export function useD3Zoom(
       })
 
     svgSelection.call(zoom)
+    zoomRef.current = zoom
 
     // Cleanup
     return () => {
       svgSelection.on('.zoom', null)
+      zoomRef.current = null
     }
   }, [svgRef, onZoomChange, onZoomStart])
 
   const resetZoom = () => {
     const svg = svgRef.current
-    if (!svg) return
+    const zoom = zoomRef.current
+    if (!svg || !zoom) return
 
-    const svgSelection = d3.select(svg)
-    const zoom = d3Zoom.zoom<SVGSVGElement, unknown>()
-    svgSelection.call(zoom.transform, d3Zoom.zoomIdentity)
+    d3.select(svg).call(zoom.transform, d3Zoom.zoomIdentity)
   }
 
   const setZoom = (transform: d3Zoom.ZoomTransform) => {
     const svg = svgRef.current
-    if (!svg) return
+    const zoom = zoomRef.current
+    if (!svg || !zoom) return
 
-    const svgSelection = d3.select(svg)
-    const zoom = d3Zoom.zoom<SVGSVGElement, unknown>()
-    svgSelection.call(zoom.transform, transform)
+    d3.select(svg).call(zoom.transform, transform)
   }
 
   return { resetZoom, setZoom }

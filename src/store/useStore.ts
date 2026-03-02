@@ -49,7 +49,6 @@ const useStore = create<Store>()(
       visibleRelationshipTypes: new Set(),
       temporalFilter: 'all',
       tagFilter: { tags: [], mode: 'or' },
-      searchQuery: '',
       theme: 'dark',
 
       // UIState
@@ -264,8 +263,6 @@ const useStore = create<Store>()(
           color: getNextColor(),
           lineWidth: 2,
           lineStyle: 'solid',
-          endedOpacity: 0.4,
-          endedLineStyle: 'dashed',
           usageCount: 1,
         }
 
@@ -480,11 +477,6 @@ const useStore = create<Store>()(
         })
       },
 
-      setSearchQuery: (query) => {
-        set((s) => {
-          s.searchQuery = query
-        })
-      },
 
       // UI state actions
       setSelectedNode: (id) => {

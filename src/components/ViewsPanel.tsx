@@ -5,7 +5,7 @@
 
 import { useCallback, useMemo, useState } from 'react'
 import useStore from '../store/useStore'
-import { Button, Panel, Dropdown } from './primitives'
+import { Button, Input, Panel, Dropdown } from './primitives'
 import type { DropdownOption } from './primitives'
 import { Checkbox } from './primitives/Checkbox'
 import { SynthesisView } from '../types'
@@ -24,6 +24,7 @@ export function ViewsPanel() {
 
   const [showSQLEditor, setShowSQLEditor] = useState(false)
   const [editingViewId, setEditingViewId] = useState<string | null>(null)
+  const [perspectiveSearch, setPerspectiveSearch] = useState('')
 
   const peopleArray = useMemo(() => {
     return Array.from(people.values()).sort((a, b) => {
@@ -34,6 +35,15 @@ export function ViewsPanel() {
   }, [people])
 
   const selectedIds = useMemo(() => new Set(scope), [scope])
+
+  const filteredPeople = useMemo(() => {
+    const q = perspectiveSearch.trim().toLowerCase()
+    if (!q) return peopleArray
+    return peopleArray.filter((p) => {
+      const name = getPersonDisplayName(p.id).toLowerCase()
+      return name.includes(q)
+    })
+  }, [peopleArray, perspectiveSearch, getPersonDisplayName])
 
   const handleSelectAll = useCallback(() => {
     const allIds = Array.from(people.values()).map((p) => p.id)
@@ -107,21 +117,37 @@ export function ViewsPanel() {
       </div>
 
       <div className="p-2">
-        {peopleArray.map((person) => {
+        <Input
+          type="text"
+          value={perspectiveSearch}
+          onChange={(e) => setPerspectiveSearch(e.target.value)}
+          placeholder="search perspectives..."
+          className="mb-2"
+        />
+        {filteredPeople.map((person) => {
           const isSelected = selectedIds.has(person.id)
           const displayName = getPersonDisplayName(person.id)
 
           return (
-            <label
+            <div
               key={person.id}
-              className="label flex items-center gap-2 px-1 py-1 cursor-pointer hover:opacity-70"
+              className="flex items-center gap-2 px-1 py-1"
             >
-              <Checkbox
-                checked={isSelected}
-                onChange={() => togglePerspective(person.id)}
-              />
-              <span className="flex-1 truncate">{displayName}</span>
-            </label>
+              <label className="label flex items-center gap-2 cursor-pointer hover:opacity-70 flex-1 min-w-0">
+                <Checkbox
+                  checked={isSelected}
+                  onChange={() => togglePerspective(person.id)}
+                />
+                <span className="flex-1 truncate">{displayName}</span>
+              </label>
+              <Button
+                onClick={() => {
+                  window.dispatchEvent(new CustomEvent('polycute:locate-node', { detail: { personId: person.id } }))
+                }}
+              >
+                locate
+              </Button>
+            </div>
           )
         })}
       </div>

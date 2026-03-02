@@ -26,8 +26,8 @@ export function AddRelationshipPanel() {
   const type = isAddingRelationship ? interactionMode.type : ''
   const mutual = isAddingRelationship ? interactionMode.mutual : true
 
-  const [showingTypeSelector, setShowingTypeSelector] = useState(!type)
   const [tempMutual, setTempMutual] = useState(mutual)
+  const [pendingTargetId, setPendingTargetId] = useState<string | null>(null)
   const [dragConnectTargetId, setDragConnectTargetId] = useState<string | null>(null)
 
   // Build autocomplete options from existing relationship types
@@ -62,13 +62,23 @@ export function AddRelationshipPanel() {
     return () => window.removeEventListener('polycute:drag-connect-target', handler)
   }, [])
 
+  // Listen for graph node clicks setting the target
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const targetId = (e as CustomEvent).detail?.targetId
+      if (targetId) setPendingTargetId(targetId)
+    }
+    window.addEventListener('polycute:set-relationship-target', handler)
+    return () => window.removeEventListener('polycute:set-relationship-target', handler)
+  }, [])
+
   // Sync state when mode changes
   useEffect(() => {
     if (isAddingRelationship) {
-      setShowingTypeSelector(!type)
       setTempMutual(mutual)
     } else {
       setDragConnectTargetId(null)
+      setPendingTargetId(null)
     }
   }, [isAddingRelationship, type, mutual])
 
@@ -79,16 +89,9 @@ export function AddRelationshipPanel() {
 
   const sourcePerson = people.get(sourceId)
   const sourceDisplayName = sourcePerson ? getPersonDisplayName(sourceId) : 'unknown'
+  const effectiveTargetId = pendingTargetId ?? dragConnectTargetId
 
   const handleTypeSelect = (selectedType: string) => {
-    // If we have a pre-selected target (from drag-connect), complete immediately
-    if (dragConnectTargetId && editPerspectiveId) {
-      addClaim(editPerspectiveId, sourceId, dragConnectTargetId, selectedType, { mutual: tempMutual })
-      setInteractionMode({ kind: 'normal' })
-      setDragConnectTargetId(null)
-      return
-    }
-
     // Update mode with the selected type
     setInteractionMode({
       kind: 'adding-relationship',
@@ -96,7 +99,6 @@ export function AddRelationshipPanel() {
       type: selectedType,
       mutual: tempMutual,
     })
-    setShowingTypeSelector(false)
   }
 
   const handleMutualToggle = () => {
@@ -113,7 +115,13 @@ export function AddRelationshipPanel() {
   }
 
   const handleTargetSelect = (targetId: string) => {
-    if (!editPerspectiveId || !type || targetId === sourceId) return
+    if (targetId === sourceId) return
+    setPendingTargetId(targetId)
+  }
+
+  const handleConfirm = () => {
+    const targetId = pendingTargetId ?? dragConnectTargetId
+    if (!editPerspectiveId || !type || !targetId) return
     addClaim(editPerspectiveId, sourceId, targetId, type, { mutual: tempMutual })
     setInteractionMode({ kind: 'normal' })
   }
@@ -139,28 +147,40 @@ export function AddRelationshipPanel() {
           />
         </div>
 
-        {dragConnectTargetId && (
-          <div className="mb-3">
-            <div className="mb-1">to:</div>
-            <Input
-              value={getPersonDisplayName(dragConnectTargetId)}
-              disabled
-              className="opacity-50"
-            />
-          </div>
-        )}
-
         <div className="mb-3">
           <div className="mb-1">type:</div>
-          {showingTypeSelector ? (
+          <AutocompleteInput
+            options={typeOptions}
+            onSelect={handleTypeSelect}
+            placeholder="relationship type..."
+            autoFocus={!type}
+            initialValue={type}
+          />
+        </div>
+
+        <div className="mb-3">
+          <div className="mb-1">to: {type ? '(click node or search)' : '(select type first)'}</div>
+          {effectiveTargetId ? (
+            <div className="flex gap-2 items-center">
+              <Input
+                value={getPersonDisplayName(effectiveTargetId)}
+                disabled
+                className="flex-1 opacity-50"
+              />
+              <Button onClick={() => { setPendingTargetId(null); setDragConnectTargetId(null) }}>
+                clear
+              </Button>
+            </div>
+          ) : type ? (
             <AutocompleteInput
-              options={typeOptions}
-              onSelect={handleTypeSelect}
-              placeholder="relationship type..."
+              options={personOptions}
+              onSelect={handleTargetSelect}
+              placeholder="search person..."
+              allowCreate={false}
               autoFocus={true}
             />
           ) : (
-            <Input value={type} disabled />
+            <Input placeholder="select type first..." disabled className="opacity-50" />
           )}
         </div>
 
@@ -170,31 +190,20 @@ export function AddRelationshipPanel() {
               checked={tempMutual}
               onChange={handleMutualToggle}
             />
-            <span>{showingTypeSelector ? 'mutual (creates both A→B and B→A)' : 'mutual'}</span>
+            <span>mutual (A→B and B→A)</span>
           </label>
         </div>
-
-        {!showingTypeSelector && (
-          <div className="mb-3">
-            <div className="mb-1">to: (click node or type name)</div>
-            <AutocompleteInput
-              options={personOptions}
-              onSelect={handleTargetSelect}
-              placeholder="search person..."
-              allowCreate={false}
-            />
-          </div>
-        )}
 
         <div className="flex gap-2">
           <Button onClick={handleCancel}>
             cancel (esc)
           </Button>
-          {!showingTypeSelector && (
-            <Button onClick={() => setShowingTypeSelector(true)}>
-              change type
-            </Button>
-          )}
+          <Button
+            onClick={handleConfirm}
+            disabled={!type || !effectiveTargetId || !editPerspectiveId}
+          >
+            add
+          </Button>
         </div>
       </div>
     </Panel>

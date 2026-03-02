@@ -28,7 +28,6 @@ interface UseD3GraphProps {
   theme: 'light' | 'dark'
   debugMode: boolean
   previewSourceId: string | null // when adding-relationship, the source node id for preview line
-  searchQuery: string
   getDisplayName: (id: string) => string
   updateNodePosition: (id: string, x: number, y: number, vx: number, vy: number) => void
   onNodeClick?: (id: string, event: MouseEvent) => void
@@ -53,7 +52,6 @@ export function useD3Graph(
     theme,
     debugMode,
     previewSourceId,
-    searchQuery,
     getDisplayName,
     updateNodePosition,
     onNodeClick,
@@ -129,13 +127,9 @@ export function useD3Graph(
         .force('link', d3Force.forceLink<SimulationNode, SimulationLink>(edges)
           .id((d) => d.id)
           .distance(120))
-        .force('charge', d3Force.forceManyBody<SimulationNode>().strength(-300))
-        .force('center', d3Force.forceCenter(width / 2, height / 2).strength(0.05))
+        .force('charge', d3Force.forceManyBody<SimulationNode>().strength(-1))
+        .force('center', d3Force.forceCenter(width / 2, height / 2).strength(0.6))
         .force('collide', d3Force.forceCollide<SimulationNode>().radius(30))
-        // Add gentle attractive force to keep isolated nodes from drifting away
-        .force('gravity', d3Force.forceManyBody<SimulationNode>()
-          .strength(8)
-          .distanceMin(50))
         .on('tick', () => {
           updateNodePositions(svg)
           updateEdgePositions(svg)
@@ -216,7 +210,7 @@ export function useD3Graph(
 
     // Render nodes and edges
     createArrowheadMarkers(svg, relConfigs)
-    renderNodes(svg, simulationNodes, genderConfigs, callbacksRef.current.getDisplayName, stableOnNodeClick.current, stableOnNodeRightClick.current, theme, searchQuery)
+    renderNodes(svg, simulationNodes, genderConfigs, callbacksRef.current.getDisplayName, stableOnNodeClick.current, stableOnNodeRightClick.current, theme)
     renderEdges(svg, edges, relConfigs, stableOnEdgeClick.current, stableOnEdgeRightClick.current, debugMode)
 
     // Immediately update positions after rendering to sync edges with nodes
@@ -376,7 +370,6 @@ export function useD3Graph(
     debugMode,
     visibleTypes.size,
     previewSourceId,
-    searchQuery,
   ])
 
   // Cleanup on unmount

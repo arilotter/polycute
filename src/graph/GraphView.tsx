@@ -4,6 +4,7 @@
  */
 
 import { useRef, useCallback, useMemo, useEffect } from 'react'
+import { zoomIdentity } from 'd3-zoom'
 import useStore from '../store/useStore'
 import { useD3Graph } from './useD3Graph'
 import { useD3Zoom } from './useD3Zoom'
@@ -16,7 +17,6 @@ export function GraphView() {
   const people = useStore((s) => s.people)
   const claims = useStore((s) => s.claims)
   const scope = useStore((s) => s.scope)
-  const editPerspectiveId = useStore((s) => s.editPerspectiveId)
   const relConfigs = useStore((s) => s.relationshipTypeConfigs)
   const genderConfigs = useStore((s) => s.genderTypeConfigs)
   const visibleTypes = useStore((s) => s.visibleRelationshipTypes)
@@ -27,14 +27,12 @@ export function GraphView() {
   const activeSynthesisViewId = useStore((s) => s.activeSynthesisViewId)
   const synthesisViews = useStore((s) => s.synthesisViews)
   const runSynthesisQuery = useStore((s) => s.runSynthesisQuery)
-  const searchQuery = useStore((s) => s.searchQuery)
 
   // Get stable function references
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
   const updateNodePosition = useStore((s) => s.updateNodePosition)
   const setDetailPanel = useStore((s) => s.setDetailPanel)
   const setContextMenu = useStore((s) => s.setContextMenu)
-  const addClaim = useStore((s) => s.addClaim)
   const setInteractionMode = useStore((s) => s.setInteractionMode)
 
   // Memoize derived values to prevent infinite loops
@@ -53,18 +51,18 @@ export function GraphView() {
         }
 
         // Convert synthesis edges to Claim-like objects
-        // This is a temporary approach for v1 - ideally we'd refactor the graph to handle generic edges
+        // Use the real claim ID when available so detail panels can look up the claim
         const syntheticClaims = result.edges.map((edge) => ({
-          id: `synth-${edge.sourceId}-${edge.targetId}-${edge.type || 'unknown'}`,
+          id: (edge.id as string) || `synth-${edge.sourceId}-${edge.targetId}-${edge.type || 'unknown'}`,
           perspectiveId: edge.perspectiveId as string || 'synthesis',
           sourceId: edge.sourceId,
           targetId: edge.targetId,
           type: edge.type as string || 'relationship',
-          startDate: null,
-          endDate: null,
-          notes: null,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          startDate: (edge.startDate as string) ?? null,
+          endDate: (edge.endDate as string) ?? null,
+          notes: (edge.notes as string) ?? null,
+          createdAt: (edge.createdAt as string) || new Date().toISOString(),
+          updatedAt: (edge.updatedAt as string) || new Date().toISOString(),
         }))
 
         return syntheticClaims
@@ -94,34 +92,16 @@ export function GraphView() {
 
   // Stable handlers
   const handleNodeClick = useCallback((id: string) => {
-    // If in adding-relationship mode, complete the relationship
+    // If in adding-relationship mode, set the target in the panel
     if (interactionMode.kind === 'adding-relationship') {
-      const { sourceId, type, mutual } = interactionMode
-
-      // Don't allow self-relationships
-      if (sourceId === id) {
-        return
-      }
-
-      // Must have an edit perspective set to create relationships
-      if (!editPerspectiveId || !type) {
-        return
-      }
-
-      const perspectiveId = editPerspectiveId
-
-      // Add the claim
-      addClaim(perspectiveId, sourceId, id, type, { mutual })
-
-      // Return to normal mode
-      setInteractionMode({ kind: 'normal' })
-
+      if (interactionMode.sourceId === id) return
+      window.dispatchEvent(new CustomEvent('polycute:set-relationship-target', { detail: { targetId: id } }))
       return
     }
 
     // Normal mode: open person details
     setDetailPanel({ kind: 'person', id })
-  }, [interactionMode, editPerspectiveId, addClaim, setInteractionMode, setDetailPanel])
+  }, [interactionMode, setDetailPanel])
 
   const handleNodeRightClick = useCallback((id: string, event: MouseEvent) => {
     setContextMenu({
@@ -168,7 +148,6 @@ export function GraphView() {
     theme,
     debugMode,
     previewSourceId,
-    searchQuery,
     getDisplayName: getPersonDisplayName,
     updateNodePosition,
     onNodeClick: handleNodeClick,
@@ -183,7 +162,30 @@ export function GraphView() {
     setContextMenu(null)
   }, [setContextMenu])
 
-  useD3Zoom(svgRef, undefined, handleZoomStart)
+  const { setZoom } = useD3Zoom(svgRef, undefined, handleZoomStart)
+
+  // Listen for locate-node events from sidebar
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const personId = (e as CustomEvent).detail?.personId
+      if (!personId) return
+
+      const person = people.get(personId)
+      if (!person || person.x == null || person.y == null) return
+
+      const svg = svgRef.current
+      if (!svg) return
+
+      const { width, height } = svg.getBoundingClientRect()
+      const scale = 1.5
+      const transform = zoomIdentity
+        .translate(width / 2 - person.x * scale, height / 2 - person.y * scale)
+        .scale(scale)
+      setZoom(transform)
+    }
+    window.addEventListener('polycute:locate-node', handler)
+    return () => window.removeEventListener('polycute:locate-node', handler)
+  }, [people, setZoom])
 
   // Background click handler (to dismiss context menu)
   const handleBackgroundClick = useCallback((event: React.MouseEvent) => {
