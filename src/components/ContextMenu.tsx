@@ -91,7 +91,7 @@ export function ContextMenu() {
             className="w-full text-left px-3 py-1"
             onClick={() => handleAction(() => {
               // Enter adding-relationship mode with empty type (panel will show type selector)
-              setInteractionMode({ kind: 'adding-relationship', sourceId: personId, type: '', mutual: false })
+              setInteractionMode({ kind: 'adding-relationship', sourceId: personId, type: '', mutual: true })
             })}
           >
             add relationship
@@ -192,12 +192,7 @@ export function ContextMenu() {
         <button
           className="w-full text-left px-3 py-1"
           onClick={() => handleAction(() => {
-            const name = prompt('person name:')
-            if (name && name.trim()) {
-              const genderType = prompt('gender type:', 'unknown')
-              const store = useStore.getState()
-              store.addPerson([name.trim()], genderType?.trim() ?? 'unknown')
-            }
+            window.dispatchEvent(new CustomEvent('polycute:show-add-person'))
           })}
         >
           add person

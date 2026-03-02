@@ -23,6 +23,8 @@ export function TopBar() {
   const toggleDebugMode = useStore((s) => s.toggleDebugMode)
   const exportAll = useStore((s) => s.exportAll)
   const importAll = useStore((s) => s.importAll)
+  const searchQuery = useStore((s) => s.searchQuery)
+  const setSearchQuery = useStore((s) => s.setSearchQuery)
 
   const anonymousMode = useStore( s => s.isAnonymousMode)
   const setAnonymousMode = useStore( s => s.setAnonymousMode)
@@ -139,8 +141,26 @@ export function TopBar() {
           />
         </div>
 
-        {/* Center */}
-        <span style={{ fontWeight: 'bold' }}>{">w< ⊹₊˚‧︵‿₊୨ polycute ୧₊‿︵‧˚₊⊹ >w<"}</span>
+        {/* Center: search + title */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <span style={{ fontWeight: 'bold' }}>{">w< ⊹₊˚‧︵‿₊୨ polycute ୧₊‿︵‧˚₊⊹ >w<"}</span>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="search..."
+            style={{
+              width: '150px',
+              padding: '0.1rem 0.5rem',
+              backgroundColor: 'var(--bg)',
+              color: 'var(--fg)',
+              border: '1px solid var(--border)',
+              fontFamily: 'monospace',
+              fontSize: 'inherit',
+              outline: 'none',
+            }}
+          />
+        </div>
 
         {/* Right side */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

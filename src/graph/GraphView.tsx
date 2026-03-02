@@ -27,6 +27,7 @@ export function GraphView() {
   const activeSynthesisViewId = useStore((s) => s.activeSynthesisViewId)
   const synthesisViews = useStore((s) => s.synthesisViews)
   const runSynthesisQuery = useStore((s) => s.runSynthesisQuery)
+  const searchQuery = useStore((s) => s.searchQuery)
 
   // Get stable function references
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
@@ -83,14 +84,13 @@ export function GraphView() {
       ids.add(claim.targetId)
     }
 
-    // Also include all people in scope, even if they have no relationships
-    // This ensures isolated nodes are visible
-    for (const personId of scope) {
+    // Always include ALL people so isolated/unconnected people are visible
+    for (const personId of people.keys()) {
       ids.add(personId)
     }
 
     return ids
-  }, [scopedClaims, scope])
+  }, [scopedClaims, people])
 
   // Stable handlers
   const handleNodeClick = useCallback((id: string) => {
@@ -135,6 +135,15 @@ export function GraphView() {
     setDetailPanel({ kind: 'claim', id: claimId })
   }, [setDetailPanel])
 
+  const handleDragConnect = useCallback((sourceId: string, targetId: string) => {
+    // Enter adding-relationship mode with source pre-set, and store target for later
+    // We enter the mode and immediately the user just needs to pick a type
+    setInteractionMode({ kind: 'adding-relationship', sourceId, type: '', mutual: true })
+    // Store target ID temporarily so we can complete after type selection
+    // We'll use a custom event to communicate the pre-selected target
+    window.dispatchEvent(new CustomEvent('polycute:drag-connect-target', { detail: { targetId } }))
+  }, [setInteractionMode])
+
   const handleEdgeRightClick = useCallback((claimId: string, event: MouseEvent) => {
     setContextMenu({
       x: event.clientX,
@@ -144,6 +153,10 @@ export function GraphView() {
   }, [setContextMenu])
 
   // D3 hooks - pass data directly, hook handles change detection
+  const previewSourceId = interactionMode.kind === 'adding-relationship' && interactionMode.type
+    ? interactionMode.sourceId
+    : null
+
   useD3Graph(svgRef, {
     people,
     claims: scopedClaims,
@@ -154,12 +167,15 @@ export function GraphView() {
     isFrozen,
     theme,
     debugMode,
+    previewSourceId,
+    searchQuery,
     getDisplayName: getPersonDisplayName,
     updateNodePosition,
     onNodeClick: handleNodeClick,
     onNodeRightClick: handleNodeRightClick,
     onEdgeClick: handleEdgeClick,
     onEdgeRightClick: handleEdgeRightClick,
+    onDragConnect: handleDragConnect,
   })
 
   // Dismiss context menu when zoom/pan starts

@@ -1,9 +1,10 @@
 /**
  * Dropdown primitive
  * Custom dropdown that supports arbitrary React components for display and options
+ * Includes a search input when there are many options
  */
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 
 export interface DropdownOption<T = string> {
   value: T
@@ -16,6 +17,7 @@ interface DropdownProps<T = string> {
   options: DropdownOption<T>[]
   onChange: (value: T) => void
   className?: string
+  searchable?: boolean
   renderSelected?: (option: DropdownOption<T>) => React.ReactNode
   renderOption?: (option: DropdownOption<T>) => React.ReactNode
 }
@@ -25,19 +27,29 @@ export function Dropdown<T = string>({
   options,
   onChange,
   className = '',
+  searchable = true,
   renderSelected,
   renderOption,
 }: DropdownProps<T>) {
   const [isOpen, setIsOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
   const containerRef = useRef<HTMLDivElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
   const selectedOption = options.find((opt) => opt.value === value)
+
+  const filteredOptions = useMemo(() => {
+    if (!searchQuery.trim()) return options
+    const q = searchQuery.toLowerCase()
+    return options.filter((opt) => opt.label.toLowerCase().includes(q))
+  }, [options, searchQuery])
 
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false)
+        setSearchQuery('')
       }
     }
 
@@ -47,9 +59,17 @@ export function Dropdown<T = string>({
     }
   }, [isOpen])
 
+  // Focus search input when dropdown opens
+  useEffect(() => {
+    if (isOpen && searchable && searchInputRef.current) {
+      searchInputRef.current.focus()
+    }
+  }, [isOpen, searchable])
+
   const handleSelect = (option: DropdownOption<T>) => {
     onChange(option.value)
     setIsOpen(false)
+    setSearchQuery('')
   }
 
   return (
@@ -87,33 +107,68 @@ export function Dropdown<T = string>({
           style={{
             top: 'calc(100% + 1px)',
             left: 0,
-            maxHeight: '400px',
-            overflowY: 'auto',
+            minWidth: '200px',
             backgroundColor: 'var(--bg)',
             border: '1px solid var(--border)',
           }}
         >
-          {options.map((option, index) => (
-            <button
-              key={index}
-              onClick={() => handleSelect(option)}
-              className="w-full text-left transition-opacity hover:opacity-70"
-              style={{
-                padding: '0.5rem',
-                backgroundColor: option.value === value ? 'var(--bg)' : 'transparent',
-                borderBottom: index < options.length - 1 ? '1px solid var(--border)' : 'none',
-                opacity: option.value === value ? 1 : 0.6,
-              }}
-            >
-              {renderOption ? (
-                renderOption(option)
-              ) : option.render ? (
-                option.render()
-              ) : (
-                option.label
-              )}
-            </button>
-          ))}
+          {/* Search input */}
+          {searchable && options.length > 5 && (
+            <div style={{ padding: '0.25rem', borderBottom: '1px solid var(--border)' }}>
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setIsOpen(false)
+                    setSearchQuery('')
+                  } else if (e.key === 'Enter' && filteredOptions.length === 1) {
+                    handleSelect(filteredOptions[0]!)
+                  }
+                }}
+                placeholder="search..."
+                style={{
+                  width: '100%',
+                  padding: '0.25rem 0.5rem',
+                  backgroundColor: 'var(--bg)',
+                  color: 'var(--fg)',
+                  border: '1px solid var(--border)',
+                  fontFamily: 'monospace',
+                  fontSize: 'inherit',
+                  outline: 'none',
+                }}
+              />
+            </div>
+          )}
+
+          <div style={{ maxHeight: '350px', overflowY: 'auto' }}>
+            {filteredOptions.map((option, index) => (
+              <button
+                key={index}
+                onClick={() => handleSelect(option)}
+                className="w-full text-left transition-opacity hover:opacity-70"
+                style={{
+                  padding: '0.5rem',
+                  backgroundColor: option.value === value ? 'var(--bg)' : 'transparent',
+                  borderBottom: index < filteredOptions.length - 1 ? '1px solid var(--border)' : 'none',
+                  opacity: option.value === value ? 1 : 0.6,
+                }}
+              >
+                {renderOption ? (
+                  renderOption(option)
+                ) : option.render ? (
+                  option.render()
+                ) : (
+                  option.label
+                )}
+              </button>
+            ))}
+            {filteredOptions.length === 0 && (
+              <div style={{ padding: '0.5rem', opacity: 0.5 }}>no matches</div>
+            )}
+          </div>
         </div>
       )}
     </div>

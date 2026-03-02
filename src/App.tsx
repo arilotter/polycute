@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { GraphView } from './graph/GraphView'
 import { Legend } from './components/Legend'
 import { TopBar } from './components/TopBar'
 import { ViewsPanel } from './components/ViewsPanel'
 import { ContextMenu } from './components/ContextMenu'
 import { AddRelationshipPanel } from './components/AddRelationshipPanel'
+import { AddPersonModal } from './components/AddPersonModal'
 import { PersonDetailPanel } from './components/PersonDetailPanel'
 import { ClaimDetailPanel } from './components/ClaimDetailPanel'
 import { KeyboardShortcutsHelp } from './components/KeyboardShortcutsHelp'
@@ -15,6 +16,7 @@ import { useKeyboardShortcuts, type Shortcut } from './hooks/useKeyboardShortcut
 export default function App() {
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
   const [showIntervieweeSelector, setShowIntervieweeSelector] = useState(false)
+  const [showAddPersonModal, setShowAddPersonModal] = useState(false)
 
   const toggleTheme = useStore((s) => s.toggleTheme)
   const toggleDebugMode = useStore((s) => s.toggleDebugMode)
@@ -106,6 +108,13 @@ export default function App() {
     const person = addPerson([name], 'unknown')
     handleSelectInterviewee(person.id)
   }
+
+  // Listen for custom event to show add person modal
+  useEffect(() => {
+    const handler = () => setShowAddPersonModal(true)
+    window.addEventListener('polycute:show-add-person', handler)
+    return () => window.removeEventListener('polycute:show-add-person', handler)
+  }, [])
 
   useKeyboardShortcuts(shortcuts)
 
@@ -212,6 +221,9 @@ export default function App() {
             </div>
           </div>
         </div>
+      )}
+      {showAddPersonModal && (
+        <AddPersonModal onClose={() => setShowAddPersonModal(false)} />
       )}
       <InterviewMode />
     </div>

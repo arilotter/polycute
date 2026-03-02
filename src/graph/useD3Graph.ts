@@ -27,12 +27,15 @@ interface UseD3GraphProps {
   isFrozen: boolean
   theme: 'light' | 'dark'
   debugMode: boolean
+  previewSourceId: string | null // when adding-relationship, the source node id for preview line
+  searchQuery: string
   getDisplayName: (id: string) => string
   updateNodePosition: (id: string, x: number, y: number, vx: number, vy: number) => void
   onNodeClick?: (id: string, event: MouseEvent) => void
   onNodeRightClick?: (id: string, event: MouseEvent) => void
   onEdgeClick?: (claimId: string, event: MouseEvent) => void
   onEdgeRightClick?: (claimId: string, event: MouseEvent) => void
+  onDragConnect?: (sourceId: string, targetId: string) => void
 }
 
 export function useD3Graph(
@@ -49,12 +52,15 @@ export function useD3Graph(
     isFrozen,
     theme,
     debugMode,
+    previewSourceId,
+    searchQuery,
     getDisplayName,
     updateNodePosition,
     onNodeClick,
     onNodeRightClick,
     onEdgeClick,
     onEdgeRightClick,
+    onDragConnect,
   } = props
 
   const simulationRef = useRef<d3Force.Simulation<SimulationNode, SimulationLink> | null>(null)
@@ -67,6 +73,7 @@ export function useD3Graph(
     onNodeRightClick,
     onEdgeClick,
     onEdgeRightClick,
+    onDragConnect,
   })
 
   useEffect(() => {
@@ -77,6 +84,7 @@ export function useD3Graph(
       onNodeRightClick,
       onEdgeClick,
       onEdgeRightClick,
+      onDragConnect,
     }
   })
 
@@ -126,8 +134,8 @@ export function useD3Graph(
         .force('collide', d3Force.forceCollide<SimulationNode>().radius(30))
         // Add gentle attractive force to keep isolated nodes from drifting away
         .force('gravity', d3Force.forceManyBody<SimulationNode>()
-          .strength(3) // Very weak attraction
-          .distanceMin(50)) // Long range to catch distant nodes
+          .strength(8)
+          .distanceMin(50))
         .on('tick', () => {
           updateNodePositions(svg)
           updateEdgePositions(svg)
@@ -208,7 +216,7 @@ export function useD3Graph(
 
     // Render nodes and edges
     createArrowheadMarkers(svg, relConfigs)
-    renderNodes(svg, simulationNodes, genderConfigs, callbacksRef.current.getDisplayName, stableOnNodeClick.current, stableOnNodeRightClick.current, theme)
+    renderNodes(svg, simulationNodes, genderConfigs, callbacksRef.current.getDisplayName, stableOnNodeClick.current, stableOnNodeRightClick.current, theme, searchQuery)
     renderEdges(svg, edges, relConfigs, stableOnEdgeClick.current, stableOnEdgeRightClick.current, debugMode)
 
     // Immediately update positions after rendering to sync edges with nodes
@@ -240,6 +248,122 @@ export function useD3Graph(
       .selectAll<SVGGElement, SimulationNode>('g.node')
       .call(dragBehavior)
 
+    // Right-click drag to connect nodes
+    const zoomContainer = d3.select(svg).select<SVGGElement>('g.zoom-container')
+    zoomContainer.select('line.drag-connect-line').remove()
+
+    const dragConnectLine = zoomContainer
+      .append('line')
+      .attr('class', 'drag-connect-line')
+      .attr('stroke', theme === 'dark' ? '#ffff00' : '#0000ff')
+      .attr('stroke-width', 2)
+      .attr('stroke-dasharray', '4,3')
+      .attr('opacity', 0)
+      .style('pointer-events', 'none')
+
+    let dragConnectSourceId: string | null = null
+
+    d3.select(svg)
+      .selectAll<SVGGElement, SimulationNode>('g.node')
+      .on('mousedown.dragconnect', function (event: MouseEvent, d: SimulationNode) {
+        if (event.button !== 2) return // only right-click
+        event.preventDefault()
+        event.stopPropagation()
+        dragConnectSourceId = d.id
+
+        dragConnectLine
+          .attr('x1', d.x ?? 0)
+          .attr('y1', d.y ?? 0)
+          .attr('x2', d.x ?? 0)
+          .attr('y2', d.y ?? 0)
+          .attr('opacity', 0.8)
+
+        const svgEl = svg
+
+        const onMouseMove = (moveEvent: MouseEvent) => {
+          if (!dragConnectSourceId) return
+          // Get SVG point from mouse coordinates accounting for zoom transform
+          const pt = svgEl.createSVGPoint()
+          pt.x = moveEvent.clientX
+          pt.y = moveEvent.clientY
+          const zoomG = svgEl.querySelector<SVGGElement>('g.zoom-container')
+          if (zoomG) {
+            const ctm = zoomG.getScreenCTM()
+            if (ctm) {
+              const svgPt = pt.matrixTransform(ctm.inverse())
+              dragConnectLine.attr('x2', svgPt.x).attr('y2', svgPt.y)
+            }
+          }
+        }
+
+        const onMouseUp = (upEvent: MouseEvent) => {
+          document.removeEventListener('mousemove', onMouseMove)
+          document.removeEventListener('mouseup', onMouseUp)
+          document.removeEventListener('contextmenu', onContextMenu)
+          dragConnectLine.attr('opacity', 0)
+
+          if (!dragConnectSourceId) return
+
+          // Find which node the mouse is over
+          const target = document.elementFromPoint(upEvent.clientX, upEvent.clientY)
+          const nodeGroup = target?.closest('g.node')
+          const targetId = nodeGroup?.getAttribute('data-person-id')
+
+          if (targetId && targetId !== dragConnectSourceId) {
+            callbacksRef.current.onDragConnect?.(dragConnectSourceId, targetId)
+          }
+
+          dragConnectSourceId = null
+        }
+
+        // Suppress context menu during drag
+        const onContextMenu = (e: Event) => {
+          e.preventDefault()
+        }
+
+        document.addEventListener('mousemove', onMouseMove)
+        document.addEventListener('mouseup', onMouseUp)
+        document.addEventListener('contextmenu', onContextMenu)
+      })
+
+    // Preview line for adding-relationship mode
+    zoomContainer.select('line.preview-line').remove()
+
+    if (previewSourceId) {
+      const previewLine = zoomContainer
+        .append('line')
+        .attr('class', 'preview-line')
+        .attr('stroke', theme === 'dark' ? '#ffffff' : '#000000')
+        .attr('stroke-width', 2)
+        .attr('stroke-dasharray', '6,4')
+        .attr('opacity', 0)
+        .style('pointer-events', 'none')
+
+      // Find source node position
+      const sourceNode = simulationNodes.find((n) => n.id === previewSourceId)
+
+      d3.select(svg)
+        .selectAll<SVGGElement, SimulationNode>('g.node')
+        .on('mouseenter.preview', function (_event, d) {
+          if (!sourceNode || d.id === previewSourceId) return
+          previewLine
+            .attr('x1', sourceNode.x ?? 0)
+            .attr('y1', sourceNode.y ?? 0)
+            .attr('x2', d.x ?? 0)
+            .attr('y2', d.y ?? 0)
+            .attr('opacity', 0.6)
+        })
+        .on('mouseleave.preview', function () {
+          previewLine.attr('opacity', 0)
+        })
+    } else {
+      // Remove preview-related handlers
+      d3.select(svg)
+        .selectAll<SVGGElement, SimulationNode>('g.node')
+        .on('mouseenter.preview', null)
+        .on('mouseleave.preview', null)
+    }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     people.size,
@@ -250,7 +374,9 @@ export function useD3Graph(
     isFrozen,
     theme,
     debugMode,
-    visibleTypes.size
+    visibleTypes.size,
+    previewSourceId,
+    searchQuery,
   ])
 
   // Cleanup on unmount

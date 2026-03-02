@@ -4,6 +4,7 @@
  */
 
 import * as d3 from 'd3-selection'
+import 'd3-transition' // extends d3-selection with .transition()
 import type { SimulationNode, SimulationLink, RelationshipTypeConfig, GenderTypeConfig } from '../types'
 import { getShapePath } from '../utils/colors'
 
@@ -19,7 +20,8 @@ export function renderNodes(
   getDisplayName: (id: string) => string,
   onNodeClick?: (id: string, event: MouseEvent) => void,
   onNodeRightClick?: (id: string, event: MouseEvent) => void,
-  theme: 'light' | 'dark' = 'dark'
+  theme: 'light' | 'dark' = 'dark',
+  searchQuery: string = ''
 ): void {
   const nodeGroup = d3.select(svg).select<SVGGElement>('g.nodes')
 
@@ -78,6 +80,47 @@ export function renderNodes(
     .text((d) => getDisplayName(d.id))
     .attr('fill', theme === 'dark' ? '#ffffff' : '#000000')
     .attr('font-family', 'monospace')
+
+  // Apply search highlighting: dim non-matching nodes
+  const query = searchQuery.trim().toLowerCase()
+  if (query) {
+    nodeMerge
+      .attr('opacity', (d) => {
+        const name = getDisplayName(d.id).toLowerCase()
+        return name.includes(query) ? 1 : 0.15
+      })
+  } else {
+    nodeMerge.attr('opacity', 1)
+  }
+
+  // Add hover handlers for scale-up effect
+  nodeMerge
+    .on('mouseenter', function () {
+      d3.select(this)
+        .select('path.node-shape')
+        .transition()
+        .duration(100)
+        .attr('transform', 'scale(1.3)')
+        .attr('stroke-width', 2)
+      d3.select(this)
+        .select('text.node-label')
+        .transition()
+        .duration(100)
+        .attr('font-weight', 'bold')
+    })
+    .on('mouseleave', function () {
+      d3.select(this)
+        .select('path.node-shape')
+        .transition()
+        .duration(100)
+        .attr('transform', 'scale(1)')
+        .attr('stroke-width', 1)
+      d3.select(this)
+        .select('text.node-label')
+        .transition()
+        .duration(100)
+        .attr('font-weight', 'normal')
+    })
 
   // Add click handlers
   if (onNodeClick) {

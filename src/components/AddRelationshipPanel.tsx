@@ -17,6 +17,8 @@ export function AddRelationshipPanel() {
   const relationshipTypeConfigs = useStore((s) => s.relationshipTypeConfigs)
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
   const setInteractionMode = useStore((s) => s.setInteractionMode)
+  const addClaim = useStore((s) => s.addClaim)
+  const editPerspectiveId = useStore((s) => s.editPerspectiveId)
 
   // All hooks MUST be called before any conditional returns
   const isAddingRelationship = interactionMode.kind === 'adding-relationship'
@@ -26,6 +28,7 @@ export function AddRelationshipPanel() {
 
   const [showingTypeSelector, setShowingTypeSelector] = useState(!type)
   const [tempMutual, setTempMutual] = useState(mutual)
+  const [dragConnectTargetId, setDragConnectTargetId] = useState<string | null>(null)
 
   // Build autocomplete options from existing relationship types
   const typeOptions: AutocompleteOption[] = useMemo(() => {
@@ -36,11 +39,36 @@ export function AddRelationshipPanel() {
     }))
   }, [relationshipTypeConfigs])
 
+  // Build autocomplete options for target person selection
+  const personOptions: AutocompleteOption[] = useMemo(() => {
+    return Array.from(people.values())
+      .filter((p) => p.id !== sourceId)
+      .map((p) => ({
+        label: getPersonDisplayName(p.id),
+        value: p.id,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+  }, [people, getPersonDisplayName, sourceId])
+
+  // Listen for drag-connect target events
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail
+      if (detail?.targetId) {
+        setDragConnectTargetId(detail.targetId)
+      }
+    }
+    window.addEventListener('polycute:drag-connect-target', handler)
+    return () => window.removeEventListener('polycute:drag-connect-target', handler)
+  }, [])
+
   // Sync state when mode changes
   useEffect(() => {
     if (isAddingRelationship) {
       setShowingTypeSelector(!type)
       setTempMutual(mutual)
+    } else {
+      setDragConnectTargetId(null)
     }
   }, [isAddingRelationship, type, mutual])
 
@@ -53,6 +81,14 @@ export function AddRelationshipPanel() {
   const sourceDisplayName = sourcePerson ? getPersonDisplayName(sourceId) : 'unknown'
 
   const handleTypeSelect = (selectedType: string) => {
+    // If we have a pre-selected target (from drag-connect), complete immediately
+    if (dragConnectTargetId && editPerspectiveId) {
+      addClaim(editPerspectiveId, sourceId, dragConnectTargetId, selectedType, { mutual: tempMutual })
+      setInteractionMode({ kind: 'normal' })
+      setDragConnectTargetId(null)
+      return
+    }
+
     // Update mode with the selected type
     setInteractionMode({
       kind: 'adding-relationship',
@@ -76,6 +112,12 @@ export function AddRelationshipPanel() {
     }
   }
 
+  const handleTargetSelect = (targetId: string) => {
+    if (!editPerspectiveId || !type || targetId === sourceId) return
+    addClaim(editPerspectiveId, sourceId, targetId, type, { mutual: tempMutual })
+    setInteractionMode({ kind: 'normal' })
+  }
+
   const handleCancel = () => {
     setInteractionMode({ kind: 'normal' })
   }
@@ -96,6 +138,17 @@ export function AddRelationshipPanel() {
             className="opacity-50"
           />
         </div>
+
+        {dragConnectTargetId && (
+          <div className="mb-3">
+            <div className="mb-1">to:</div>
+            <Input
+              value={getPersonDisplayName(dragConnectTargetId)}
+              disabled
+              className="opacity-50"
+            />
+          </div>
+        )}
 
         {showingTypeSelector ? (
           <>
@@ -139,9 +192,15 @@ export function AddRelationshipPanel() {
               </label>
             </div>
 
-            <Panel variant="subtle" className="mb-3 p-2">
-              → click target node to complete
-            </Panel>
+            <div className="mb-3">
+              <div className="mb-1">to: (click node or type name)</div>
+              <AutocompleteInput
+                options={personOptions}
+                onSelect={handleTargetSelect}
+                placeholder="search person..."
+                allowCreate={false}
+              />
+            </div>
           </>
         )}
 

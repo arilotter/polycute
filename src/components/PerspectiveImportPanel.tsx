@@ -127,8 +127,8 @@ export function PerspectiveImportPanel({ onClose }: { onClose: () => void }) {
             person,
             autoMatched: false,
             suggestions,
-            selectedMatchId: suggestions.length === 1 && suggestions[0].confidence === 'high'
-              ? suggestions[0].personId
+            selectedMatchId: suggestions.length === 1 && suggestions[0]?.confidence === 'high'
+              ? suggestions[0]!.personId
               : null,
           }
         }
