@@ -3,7 +3,7 @@
  * Shows active perspective and allows quick switching
  */
 
-import { useMemo, useState, useEffect, useRef } from 'react'
+import { useMemo, useState, useRef } from 'react'
 import useStore from '../store/useStore'
 import { Button, Dropdown, Panel } from './primitives'
 import { Checkbox } from './primitives/Checkbox'
@@ -42,14 +42,6 @@ export function TopBar() {
     })
   }, [people])
 
-  // Auto-select first person if no edit perspective is set
-  useEffect(() => {
-    if (!editPerspectiveId && peopleArray.length > 0 && peopleArray[0]) {
-      const firstPersonId = peopleArray[0].id
-      setEditPerspective(firstPersonId)
-      setScope([firstPersonId])
-    }
-  }, [editPerspectiveId, peopleArray, setEditPerspective, setScope])
 
   const handleWipeLocalStorage = () => {
     const confirmation = prompt('Type "im sure" to wipe all localStorage data:')
