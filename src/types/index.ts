@@ -254,7 +254,6 @@ export interface StoreActions {
 
   // Helpers
   getPersonDisplayName: (id: string) => string
-  getVisibleNodeIds: () => Set<string>
 }
 
 // Export types

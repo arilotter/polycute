@@ -849,15 +849,6 @@ const useStore = create<Store>()(
         return person.names[0] ?? 'Unnamed'
       },
 
-      getVisibleNodeIds: () => {
-        const scopedClaims = get().getScopedClaims()
-        const ids = new Set<string>()
-        for (const claim of scopedClaims) {
-          ids.add(claim.sourceId)
-          ids.add(claim.targetId)
-        }
-        return ids
-      },
     }))
   )
 )

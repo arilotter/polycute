@@ -73,27 +73,6 @@ export function GraphView() {
     return scopeClaims(Array.from(claims.values()), scope)
   }, [claims, scope, activeSynthesisViewId, synthesisViews, runSynthesisQuery])
 
-  const visibleNodeIds = useMemo(() => {
-    const ids = new Set<string>()
-
-    // Include all nodes from claims
-    for (const claim of scopedClaims) {
-      ids.add(claim.sourceId)
-      ids.add(claim.targetId)
-    }
-
-    // In omniscient mode (no perspective filter, no synthesis view),
-    // include all people so isolated/unconnected people are visible
-    const isFiltered = scope.length > 0 || !!activeSynthesisViewId
-    if (!isFiltered) {
-      for (const personId of people.keys()) {
-        ids.add(personId)
-      }
-    }
-
-    return ids
-  }, [scopedClaims, people, scope, activeSynthesisViewId])
-
   // Stable handlers
   const handleNodeClick = useCallback((id: string) => {
     // If in adding-relationship mode, set the target in the panel
@@ -138,7 +117,6 @@ export function GraphView() {
     claims: scopedClaims,
     relConfigs,
     genderConfigs,
-    visibleNodeIds,
     visibleTypes,
     isFrozen,
     theme,
@@ -163,24 +141,39 @@ export function GraphView() {
   useEffect(() => {
     const handler = (e: Event) => {
       const personId = (e as CustomEvent).detail?.personId
+      console.log('[locate] event fired for personId:', personId)
       if (!personId) return
 
-      const person = people.get(personId)
-      if (!person || person.x == null || person.y == null) return
-
       const svg = svgRef.current
-      if (!svg) return
+      if (!svg) { console.log('[locate] no svg ref'); return }
+
+      // Read the node's current position from the DOM (updated by D3 on every tick)
+      // rather than the store, which may be slightly stale
+      const nodeEl = svg.querySelector(`g.node[data-person-id="${personId}"]`)
+      console.log('[locate] nodeEl found:', !!nodeEl)
+      console.log('[locate] total g.node elements:', svg.querySelectorAll('g.node').length)
+      if (!nodeEl) return
+
+      const transformAttr = nodeEl.getAttribute('transform')
+      console.log('[locate] transform attr:', transformAttr)
+      const match = transformAttr?.match(/translate\(([-\d.]+),\s*([-\d.]+)\)/)
+      if (!match) { console.log('[locate] no transform match'); return }
+
+      const nx = parseFloat(match[1]!)
+      const ny = parseFloat(match[2]!)
 
       const { width, height } = svg.getBoundingClientRect()
+      console.log('[locate] node pos:', { nx, ny }, 'svg size:', { width, height })
       const scale = 1.5
       const transform = zoomIdentity
-        .translate(width / 2 - person.x * scale, height / 2 - person.y * scale)
+        .translate(width / 2 - nx * scale, height / 2 - ny * scale)
         .scale(scale)
+      console.log('[locate] zoom transform:', { x: transform.x, y: transform.y, k: transform.k })
       setZoom(transform)
     }
     window.addEventListener('polycute:locate-node', handler)
     return () => window.removeEventListener('polycute:locate-node', handler)
-  }, [people, setZoom])
+  }, [setZoom])
 
   // Background click handler (to dismiss context menu)
   const handleBackgroundClick = useCallback((event: React.MouseEvent) => {

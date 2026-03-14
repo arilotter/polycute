@@ -53,7 +53,8 @@ export function TopBar() {
             options={
               peopleArray.map(p => ({
                 value: p.id,
-                label: getPersonDisplayName(p.id)
+                label: getPersonDisplayName(p.id),
+                searchText: p.names.join(' '),
               }))}
           />
         </div>

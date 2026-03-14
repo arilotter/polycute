@@ -48,6 +48,7 @@ export function AddRelationshipPanel() {
       .map((p) => ({
         label: getPersonDisplayName(p.id),
         value: p.id,
+        searchText: p.names.join(' '),
       }))
       .sort((a, b) => a.label.localeCompare(b.label))
   }, [people, getPersonDisplayName])

@@ -15,6 +15,7 @@ export function ClaimDetailPanel() {
   const claims = useStore((s) => s.claims)
   const relationshipTypeConfigs = useStore((s) => s.relationshipTypeConfigs)
   const updateClaim = useStore((s) => s.updateClaim)
+  const deleteClaim = useStore((s) => s.deleteClaim)
   const setDetailPanel = useStore((s) => s.setDetailPanel)
   const getPersonDisplayName = useStore((s) => s.getPersonDisplayName)
 
@@ -26,6 +27,7 @@ export function ClaimDetailPanel() {
   const [localNotes, setLocalNotes] = useState('')
   const [localStartDate, setLocalStartDate] = useState('')
   const [localEndDate, setLocalEndDate] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   // Update local state when claim changes
   useEffect(() => {
@@ -33,6 +35,7 @@ export function ClaimDetailPanel() {
       setLocalNotes(claim.notes ?? '')
       setLocalStartDate(claim.startDate ?? '')
       setLocalEndDate(claim.endDate ?? '')
+      setConfirmDelete(false)
     }
   }, [claim])
 
@@ -84,6 +87,13 @@ export function ClaimDetailPanel() {
 
   const handleClose = () => {
     setDetailPanel(null)
+  }
+
+  const handleDelete = () => {
+    if (claimId) {
+      deleteClaim(claimId)
+      setDetailPanel(null)
+    }
   }
 
   // Only show if detail panel is for a claim and claim exists
@@ -190,6 +200,18 @@ export function ClaimDetailPanel() {
             placeholder="notes..."
             rows={4}
           />
+        </div>
+
+        {/* Delete */}
+        <div className="mb-4">
+          {confirmDelete ? (
+            <div className="flex gap-2">
+              <Button onClick={handleDelete}>yes, delete</Button>
+              <Button onClick={() => setConfirmDelete(false)}>cancel</Button>
+            </div>
+          ) : (
+            <Button onClick={() => setConfirmDelete(true)}>delete claim</Button>
+          )}
         </div>
       </div>
     </Panel>

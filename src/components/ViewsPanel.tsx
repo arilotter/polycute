@@ -39,10 +39,7 @@ export function ViewsPanel() {
   const filteredPeople = useMemo(() => {
     const q = perspectiveSearch.trim().toLowerCase()
     if (!q) return peopleArray
-    return peopleArray.filter((p) => {
-      const name = getPersonDisplayName(p.id).toLowerCase()
-      return name.includes(q)
-    })
+    return peopleArray.filter((p) => p.names.some(n => n.toLowerCase().includes(q)))
   }, [peopleArray, perspectiveSearch, getPersonDisplayName])
 
   const handleSelectAll = useCallback(() => {
@@ -127,7 +124,7 @@ export function ViewsPanel() {
         {filteredPeople.map((person) => {
           const isSelected = selectedIds.has(person.id)
           const displayName = getPersonDisplayName(person.id)
-
+          const otherNames = person.names.slice(1)
           return (
             <div
               key={person.id}
@@ -138,7 +135,8 @@ export function ViewsPanel() {
                   checked={isSelected}
                   onChange={() => togglePerspective(person.id)}
                 />
-                <span className="flex-1 truncate">{displayName}</span>
+                <span className="flex-1 truncate relative">{displayName}{otherNames.length > 0 &&<span className='absolute text-[var(--fgSubtle)]'>&nbsp;({otherNames.join(", ")})</span>}</span>
+               
               </label>
               <Button
                 onClick={() => {

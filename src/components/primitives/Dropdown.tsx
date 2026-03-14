@@ -9,6 +9,7 @@ import { useState, useRef, useEffect, useMemo } from 'react'
 export interface DropdownOption<T = string> {
   value: T
   label: string
+  searchText?: string // additional text to match when searching (e.g. all aliases)
   render?: () => React.ReactNode
 }
 
@@ -41,7 +42,10 @@ export function Dropdown<T = string>({
   const filteredOptions = useMemo(() => {
     if (!searchQuery.trim()) return options
     const q = searchQuery.toLowerCase()
-    return options.filter((opt) => opt.label.toLowerCase().includes(q))
+    return options.filter((opt) =>
+      opt.label.toLowerCase().includes(q) ||
+      (opt.searchText && opt.searchText.toLowerCase().includes(q))
+    )
   }, [options, searchQuery])
 
   // Close dropdown when clicking outside
@@ -86,7 +90,7 @@ export function Dropdown<T = string>({
           cursor: 'pointer',
         }}
       >
-        ▾
+        <span>▾</span>
         {selectedOption ? (
           renderSelected ? (
             renderSelected(selectedOption)

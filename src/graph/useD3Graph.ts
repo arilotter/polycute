@@ -22,7 +22,6 @@ interface UseD3GraphProps {
   claims: Claim[]
   relConfigs: Map<string, RelationshipTypeConfig>
   genderConfigs: Map<string, GenderTypeConfig>
-  visibleNodeIds: Set<string>
   visibleTypes: Set<string>
   isFrozen: boolean
   theme: 'light' | 'dark'
@@ -45,7 +44,6 @@ export function useD3Graph(
     claims,
     relConfigs,
     genderConfigs,
-    visibleNodeIds,
     visibleTypes,
     isFrozen,
     theme,
@@ -100,12 +98,7 @@ export function useD3Graph(
     const width = svg.clientWidth
     const height = svg.clientHeight
 
-    // Prepare data: filter people to only visible nodes
-    const visiblePeople = Array.from(people.values()).filter((p) =>
-      visibleNodeIds.has(p.id)
-    )
-
-    const nodes: SimulationNode[] = visiblePeople.map((p) => ({ ...p }))
+    const nodes: SimulationNode[] = Array.from(people.values(), (p) => ({ ...p }))
     const links: SimulationLink[] = claims.map((c) => ({
       source: c.sourceId,
       target: c.targetId,
@@ -120,7 +113,7 @@ export function useD3Graph(
         .force('link', d3Force.forceLink<SimulationNode, SimulationLink>(edges)
           .id((d) => d.id)
           .distance(120))
-        .force('charge', d3Force.forceManyBody<SimulationNode>().strength(-1))
+        .force('charge', d3Force.forceManyBody<SimulationNode>().strength(-100))
         .force('center', d3Force.forceCenter(width / 2, height / 2).strength(0.6))
         .force('collide', d3Force.forceCollide<SimulationNode>().radius(30))
         .on('tick', () => {
@@ -135,7 +128,7 @@ export function useD3Graph(
       initializeNodePositions(nodes, width, height)
 
       // Lower alpha for initial layout if we have saved positions
-      const hasSavedPositions = visiblePeople.some((p) => p.x !== undefined)
+      const hasSavedPositions =nodes.some((p) => p.x !== undefined)
       simulation.alpha(hasSavedPositions ? 0.3 : 1)
 
       simulationRef.current = simulation
@@ -356,7 +349,6 @@ export function useD3Graph(
     claims.length,
     relConfigs.size,
     genderConfigs.size,
-    visibleNodeIds.size,
     isFrozen,
     theme,
     debugMode,

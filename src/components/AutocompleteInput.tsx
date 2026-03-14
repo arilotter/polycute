@@ -11,6 +11,7 @@ export interface AutocompleteOption {
   label: string
   value: string
   count?: number
+  searchText?: string // additional text to match when searching (e.g. all aliases)
 }
 
 interface AutocompleteInputProps {
@@ -53,9 +54,12 @@ export function AutocompleteInput({
       return [...options].sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
     }
 
-    // Filter by substring match and sort by count
+    // Filter by substring match on label or searchText, sort by count
     return options
-      .filter((opt) => opt.label.toLowerCase().includes(query))
+      .filter((opt) =>
+        opt.label.toLowerCase().includes(query) ||
+        (opt.searchText && opt.searchText.toLowerCase().includes(query))
+      )
       .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
   }, [inputValue, options])
 
